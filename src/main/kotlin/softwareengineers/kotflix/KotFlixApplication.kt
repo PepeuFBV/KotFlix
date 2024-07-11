@@ -9,3 +9,7 @@ class KotFlixApplication
 fun main(args: Array<String>) {
 	runApplication<KotFlixApplication>(*args)
 }
+
+fun test() {
+	println("Hello, World!")
+}
