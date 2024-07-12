@@ -5,12 +5,10 @@ import org.junit.jupiter.api.Test
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.boot.test.context.SpringBootTest
 import org.springframework.boot.test.web.client.TestRestTemplate
-import org.springframework.http.HttpStatus
-import org.junit.jupiter.api.Assertions.fail
-import org.springframework.web.client.HttpStatusCodeException
 import org.springframework.web.client.RestClientException
-import softwareengineers.kotflix.model.CustomerDTORequest
-import softwareengineers.kotflix.model.CustomerDTOResponse
+import softwareengineers.kotflix.model.AccountDTORequest
+import softwareengineers.kotflix.model.AccountDTOResponse
+import kotlin.test.junit5.JUnit5Asserter.fail
 
 @SpringBootTest(
 	classes = [KotFlixApplication::class],
@@ -20,35 +18,35 @@ class DTOResponseCRUDIntegrationTest(
 	@Autowired var restTemplate: TestRestTemplate
 ) {
 
-	var customerId: Long = 1
+	var accountId: Long = 1
 
 	@Test
-	fun createCustomer() {
-		val customerDTORequest = CustomerDTORequest ("John One", "Description One", false)
-		val response = this.restTemplate.postForEntity("/customers/createCustomer", customerDTORequest, CustomerDTOResponse::class.java)
-		customerId = response.body?.id!!
-		println("Created customer with id: $customerId")
-		assertTrue { response.body?.name.equals("John One") }
-		assertTrue { response.body?.description.equals("Description One") }
+	fun createAccount() {
+		val accountDTORequest = AccountDTORequest ("John One", "today")
+		val response = this.restTemplate.postForEntity("/accounts/createAccount", accountDTORequest, AccountDTOResponse::class.java)
+		accountId = response.body?.id!!
+		println("Created account with id: $accountId")
+		assertTrue { response.body?.email.equals("John One") }
+		assertTrue { response.body?.creationDate.equals("today") }
 	}
 
 //	@Test
-//	fun returnCustomerSuccessfully() {
-//		createCustomer()
-//		val response = this.restTemplate.getForEntity("/customers/{id}", CustomerDTOResponse::class.java, customerId)
-//		assertTrue { response.body?.name.equals("John One") }
+//	fun returnAccountSuccessfully() {
+//		createAccount()
+//		val response = this.restTemplate.getForEntity("/accounts/{id}", AccountDTOResponse::class.java, accountId)
+//		assertTrue { response.body?.email.equals("John One") }
 //	}
 
 	// be careful with this test, it will create a new customer with id 2 if the test is run with any other test
 //	@Test
-//	fun deleteCustomerSuccessfully() {
-//		createCustomer()
-//		println("Deleting customer with id: $customerId")
-//		this.restTemplate.delete("/customers/{id}", customerId)
+//	fun deleteAccountSuccessfully() {
+//		createAccount()
+//		println("Deleting account with id: $accountId")
+//		this.restTemplate.delete("/accounts/{id}", accountId)
 //
 //		// Attempt to retrieve the deleted customer
 //		try {
-//			this.restTemplate.getForEntity("/customers/{id}", CustomerDTOResponse::class.java, customerId)
+//			this.restTemplate.getForEntity("/accounts/{id}", AccountDTOResponse::class.java, accountId)
 //			// If the request does not throw an exception, fail the test
 //			fail("Expected RestClientException not thrown")
 //		} catch (e: RestClientException) {
@@ -59,36 +57,38 @@ class DTOResponseCRUDIntegrationTest(
 //	}
 
 //	@Test
-//	fun seeAllCustomers() {
-//		createCustomer()
-//		createCustomer()
+//	fun seeAllAccounts() {
+//		createAccount()
+//		createAccount()
 //		println()
-//		val response = this.restTemplate.getForEntity("/customers", Array<CustomerDTOResponse>::class.java)
+//		val response = this.restTemplate.getForEntity("/accounts", Array<AccountDTOResponse>::class.java)
 //		response.body?.forEach { println(it) }
 //		assertTrue { response.statusCode.is2xxSuccessful }
 //		assertTrue { response.body?.size!! > 0 }
 //	}
 
 //	@Test
-//	fun updateCustomer() {
-//		createCustomer()
-//		val customerDTORequest = CustomerDTORequest ("John Two", "Description Two", false)
-//		customerDTORequest.name = "John One"
-//		this.restTemplate.put("/customers/{id}", customerDTORequest, customerId)
-//		val response = this.restTemplate.getForEntity("/customers/{id}", CustomerDTOResponse::class.java, customerId)
-//		println("Name changed from John Two to: " + response.body?.name)
+//	fun updateAccount() {
+//		createAccount()
+//		val accountDTORequest = AccountDTORequest ("John Two", "today")
+//		accountDTORequest.email = "John One"
+//		this.restTemplate.put("/accounts/{id}", accountDTORequest, accountId)
+//		val response = this.restTemplate.getForEntity("/accounts/{id}", AccountDTOResponse::class.java, accountId)
+//		println("Name changed from John Two to: " + response.body?.email)
 //		assertTrue { response.statusCode.is2xxSuccessful }
-//		assertTrue { !response.body?.done!! }
+//		assertTrue { response.body?.email == "John One" }
+//		assertTrue { response.body?.creationDate == "today" }
 //	}
 
 //	@Test
-//	fun putCustomerSuccessfully() {
-//		createCustomer()
-//		val customerDTORequest = CustomerDTORequest ("John Two", "Description Two", false)
-//		this.restTemplate.put("/customers/{id}", customerDTORequest, customerId)
-//		val response = this.restTemplate.getForEntity("/customers/{id}", CustomerDTOResponse::class.java, customerId)
+//	fun putAccountSuccessfully() {
+//		createAccount()
+//		val accountDTORequest = AccountDTORequest ("John Two", "today")
+//		this.restTemplate.put("/accounts/{id}", accountDTORequest, accountId)
+//		val response = this.restTemplate.getForEntity("/accounts/{id}", AccountDTOResponse::class.java, accountId)
 //		assertTrue { response.statusCode.is2xxSuccessful }
-//		assertTrue { !response.body?.done!! }
+//		assertTrue { response.body?.email == "John Two" }
+//		assertTrue { response.body?.creationDate == "today" }
 //	}
 
 }
