@@ -5,10 +5,7 @@ import org.junit.jupiter.api.Test
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.boot.test.context.SpringBootTest
 import org.springframework.boot.test.web.client.TestRestTemplate
-import org.springframework.web.client.RestClientException
-import softwareengineers.kotflix.model.AccountDTORequest
-import softwareengineers.kotflix.model.AccountDTOResponse
-import kotlin.test.junit5.JUnit5Asserter.fail
+import softwareengineers.kotflix.model.dto.UserDTO
 
 @SpringBootTest(
 	classes = [KotFlixApplication::class],
@@ -18,16 +15,15 @@ class DTOResponseCRUDIntegrationTest(
 	@Autowired var restTemplate: TestRestTemplate
 ) {
 
-	var accountId: Long = 1
+	var userId: Long = 1
 
 	@Test
-	fun createAccount() {
-		val accountDTORequest = AccountDTORequest ("John One", "today")
-		val response = this.restTemplate.postForEntity("/accounts/createAccount", accountDTORequest, AccountDTOResponse::class.java)
-		accountId = response.body?.id!!
-		println("Created account with id: $accountId")
-		assertTrue { response.body?.email.equals("John One") }
-		assertTrue { response.body?.creationDate.equals("today") }
+	fun registerUser() {
+		val userDTORequest = UserDTO.Request ("johndoe@gmail.com", "12345678")
+		val response = this.restTemplate.postForEntity("/users/regsister", userDTORequest, UserDTO.Response::class.java)
+		userId = response.body?.id!!
+		println("Created user with id: $userId")
+		assertTrue { response.body?.email.equals("johndoe@gmail.com") }
 	}
 
 //	@Test

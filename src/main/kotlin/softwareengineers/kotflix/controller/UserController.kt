@@ -1,0 +1,47 @@
+package softwareengineers.kotflix.controller
+
+import jakarta.validation.Valid
+import org.springframework.http.HttpStatus
+import org.springframework.beans.factory.annotation.Autowired
+import org.springframework.web.server.ResponseStatusException
+import org.springframework.web.bind.annotation.*
+import softwareengineers.kotflix.model.dto.UserDTO
+import softwareengineers.kotflix.service.UserService
+
+@RestController
+@RequestMapping("/api/users")
+class UserController @Autowired constructor(private val service: UserService) {
+
+    @PostMapping("/register")
+    @ResponseStatus(HttpStatus.CREATED)
+    fun register(@Valid @RequestBody newAccount: UserDTO.Request): UserDTO.Response {
+        return service.register(newAccount)
+    }
+
+    @GetMapping("/{id}")
+    fun get(@PathVariable id: Long): UserDTO.Response {
+        return service.get(id)
+    }
+
+    @GetMapping
+    fun getAll(): List<UserDTO.Response> {
+        return service.getAll()
+    }
+
+    @DeleteMapping("/{id}")
+    fun delete(@PathVariable("id") id: Long) {
+        service.delete(id)
+    }
+
+    @PutMapping("/{id}")
+    fun update(@PathVariable id: Long, @RequestBody usuario: UserDTO.Request): UserDTO.Response {
+        return service.update(id, usuario)
+    }
+
+    @PostMapping("/login")
+    @ResponseStatus(HttpStatus.OK)
+    fun login(@Valid @RequestBody request: UserDTO.Request): UserDTO.Response {
+        return service.login(request)
+    }
+
+}

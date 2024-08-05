@@ -1,77 +1,87 @@
 package softwareengineers.kotflix.service
 
+import org.springframework.beans.factory.annotation.Autowired
+import org.springframework.http.HttpStatus
 import org.springframework.stereotype.Service
-import softwareengineers.kotflix.model.AccountDTORequest
-import softwareengineers.kotflix.model.AccountDTOResponse
-import softwareengineers.kotflix.repository.AccountEntity
+import org.springframework.web.server.ResponseStatusException
+import softwareengineers.kotflix.model.dto.AccountDTO
+import softwareengineers.kotflix.model.dto.ProfileDTO
+import softwareengineers.kotflix.model.entity.Account
 import softwareengineers.kotflix.repository.AccountRepository
 
 @Service
-class AccountService(var repository: AccountRepository) {
+class AccountService @Autowired constructor(private val repository: AccountRepository) {
 
-    fun createAccount(newAccount: AccountDTORequest): AccountDTOResponse {
-        val save = repository.save(
-            AccountEntity(
-                id = null,
-                email = newAccount.email,
-                creationDate = newAccount.creationDate
-            )
-        )
-        return AccountDTOResponse(
-            id = save.id!!,
-            email = save.email,
-            creationDate = save.creationDate
-        )
+    fun register(account: Account): Account {
+        return repository.save(account)
     }
 
-    fun getAccount(id: Long): AccountDTOResponse? {
-        val account = repository.findById(id)
-        return if (account.isPresent) {
-            val accountEntity = account.get()
-            AccountDTOResponse(
-                id = accountEntity.id!!,
-                email = accountEntity.email,
-                creationDate = accountEntity.creationDate
-            )
-        } else {
-            null
+    fun get(id: Long): AccountDTO.Response {
+        val account = repository.findById(id).orElseThrow {
+            ResponseStatusException(HttpStatus.NOT_FOUND, "Conta inexistente")
         }
+        val profilesDTO = account.profiles.map { profile ->
+            ProfileDTO.Response(
+                profile.id!!,
+                profile.name,
+                profile.image,
+                profile.isChildProfile
+            )
+        }
+        return AccountDTO.Response(
+            account.id!!,
+            account.payment!!,
+            account.creationDate,
+            profilesDTO
+        )
     }
 
-    fun getAllAccounts(): List<AccountDTOResponse> {
+    fun getAll(): List<AccountDTO.Response> {
         return repository.findAll().map {
-            AccountDTOResponse(
-                id = it.id!!,
-                email = it.email,
-                creationDate = it.creationDate
+            val profilesDTO = it.profiles.map { profile ->
+                ProfileDTO.Response(
+                    profile.id!!,
+                    profile.name,
+                    profile.image,
+                    profile.isChildProfile
+                )
+            }
+            AccountDTO.Response(
+                it.id!!,
+                it.payment!!,
+                it.creationDate,
+                profilesDTO
             )
         }
     }
 
-    fun deleteAccount(id: Long) {
-        val account = repository.findById(id)
-        if (account.isPresent) {
-            repository.delete(account.get())
-        } else {
-            throw IllegalArgumentException("Account not found")
+    fun delete(id: Long) {
+        repository.findById(id).orElseThrow {
+            ResponseStatusException(HttpStatus.NOT_FOUND, "Conta inexistente")
         }
+        repository.deleteById(id)
     }
 
-    fun updateAccount(id: Long, updatedAccount: AccountDTORequest): AccountDTOResponse? {
-        val customer = repository.findById(id)
-        return if (customer.isPresent) {
-            val accountEntity = customer.get()
-            accountEntity.email = updatedAccount.email
-            accountEntity.creationDate = updatedAccount.creationDate
-            val save = repository.save(accountEntity)
-            AccountDTOResponse(
-                id = save.id!!,
-                email = save.email,
-                creationDate = save.creationDate
-            )
-        } else {
-            null
+    fun update(id: Long, accountAtt: AccountDTO.Request): AccountDTO.Response {
+        val account = repository.findById(id).orElseThrow {
+            ResponseStatusException(HttpStatus.NOT_FOUND, "Conta inexistente")
         }
+
+        val savedAccount = repository.save(account)
+        val profilesDTO = savedAccount.profiles.map { profile ->
+            ProfileDTO.Response(
+                profile.id!!,
+                profile.name,
+                profile.image,
+                profile.isChildProfile
+            )
+        }
+        return AccountDTO.Response(
+            savedAccount.id!!,
+            savedAccount.payment!!,
+            savedAccount.creationDate,
+            profilesDTO
+        )
     }
 
 }
