@@ -11,14 +11,17 @@ import softwareengineers.kotflix.model.dto.UserDTO
 import softwareengineers.kotflix.model.entity.Account
 import softwareengineers.kotflix.model.entity.User
 import softwareengineers.kotflix.repository.UserRepository
+import softwareengineers.kotflix.utils.EmailService
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
+import java.security.SecureRandom
 
 @Service
 class UserService @Autowired constructor(
     private val repository: UserRepository,
     private val accountService: AccountService,
-    private val passwordEncoder: PasswordEncoder
+    private val passwordEncoder: PasswordEncoder,
+    private val emailService: EmailService
 ) {
 
     fun register(request: UserDTO.Request): UserDTO.Response {
@@ -100,6 +103,22 @@ class UserService @Autowired constructor(
         } else {
             throw ResponseStatusException(HttpStatus.UNAUTHORIZED, "Email e/ou senha inválidos")
         }
+    }
+
+    fun sendEmailCode(user: UserDTO.RequestCode): UserDTO.ResponseCode {
+        val generatedCode = generateSecureCode()
+
+        emailService.sendEmail("recipient@example.com", "KotFlix - Código de Confirmação",
+            "Seu código de confirmação é $generatedCode"
+        )
+
+        return UserDTO.ResponseCode(1)
+    }
+
+    fun generateSecureCode(): String {
+        val random = SecureRandom()
+        val code = random.nextInt(900000) + 100000
+        return code.toString()
     }
 
     fun get(id: Long): UserDTO.Response {

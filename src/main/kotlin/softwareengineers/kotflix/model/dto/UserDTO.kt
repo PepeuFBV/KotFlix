@@ -15,10 +15,21 @@ class UserDTO {
         var password: String
     )
 
+    data class RequestCode (
+        @field:Email(message = "Email inválido")
+        @field:NotBlank(message = "O email é obrigatório")
+        var email: String,
+        var code: Int
+    )
+
     data class Response (
         @JsonProperty("id") val id: Long,
         @JsonProperty("email") var email: String,
         @JsonProperty("account") val account: AccountDTO.Response
+    )
+
+    data class ResponseCode (
+        @JsonProperty("sendedToEmail") val sendedToEmail: Int
     )
 
 }

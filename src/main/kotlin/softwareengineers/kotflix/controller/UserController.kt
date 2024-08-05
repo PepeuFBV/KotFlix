@@ -10,13 +10,19 @@ import softwareengineers.kotflix.service.UserService
 
 @CrossOrigin(origins=["*"])
 @RestController
-@RequestMapping("/api/users")
+@RequestMapping("/api")
 class UserController @Autowired constructor(private val service: UserService) {
 
-    @PostMapping("/register")
+    @PostMapping("/users/register")
     @ResponseStatus(HttpStatus.CREATED)
     fun register(@Valid @RequestBody newAccount: UserDTO.Request): UserDTO.Response {
         return service.register(newAccount)
+    }
+
+    @PostMapping("/auth/send_email_code")
+    @ResponseStatus(HttpStatus.OK)
+    fun sendEmailCode(@Valid @RequestBody newAccount: UserDTO.RequestCode): UserDTO.ResponseCode {
+        return service.sendEmailCode(newAccount)
     }
 
     @GetMapping("/{id}")
