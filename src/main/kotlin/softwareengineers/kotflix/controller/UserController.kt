@@ -8,6 +8,7 @@ import org.springframework.web.bind.annotation.*
 import softwareengineers.kotflix.model.dto.UserDTO
 import softwareengineers.kotflix.service.UserService
 
+@CrossOrigin(origins=["*"])
 @RestController
 @RequestMapping("/api/users")
 class UserController @Autowired constructor(private val service: UserService) {
