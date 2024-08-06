@@ -121,6 +121,33 @@ class UserService @Autowired constructor(
         return code.toString()
     }
 
+    fun findByEmail(email: UserDTO.RequestEmail): UserDTO.Response? {
+        val user = repository.findByEmail(email.email)
+        return if (user != null) {
+            val account = user.account!!
+            val profilesDTO = account.profiles.map { profile ->
+                ProfileDTO.Response(
+                    profile.id!!,
+                    profile.name,
+                    profile.image,
+                    profile.isChildProfile
+                )
+            }
+            UserDTO.Response(
+                user.id!!,
+                user.email,
+                AccountDTO.Response(
+                    account.id!!,
+                    account.creationDate,
+                    account.payment!!,
+                    profilesDTO
+                )
+            )
+        } else {
+            null
+        }
+    }
+
     fun get(id: Long): UserDTO.Response {
         val user = repository.findById(id).orElseThrow {
             ResponseStatusException(HttpStatus.NOT_FOUND, "Usuário inexistente")

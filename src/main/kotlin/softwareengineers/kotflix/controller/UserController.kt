@@ -19,6 +19,12 @@ class UserController @Autowired constructor(private val service: UserService) {
         return service.register(newAccount)
     }
 
+    @PostMapping("/user/user_exists")
+    @ResponseStatus(HttpStatus.OK)
+    fun getUserByEmail(@Valid @RequestBody email: UserDTO.RequestEmail): UserDTO.Response {
+        return service.findByEmail(email) ?: throw ResponseStatusException(HttpStatus.NOT_FOUND, "Usuário não encontrado")
+    }
+
     @PostMapping("/auth/send_email_code")
     @ResponseStatus(HttpStatus.OK)
     fun sendEmailCode(@Valid @RequestBody newAccount: UserDTO.RequestCode): UserDTO.ResponseCode {
@@ -45,7 +51,7 @@ class UserController @Autowired constructor(private val service: UserService) {
         return service.update(id, usuario)
     }
 
-    @PostMapping("/login")
+    @PostMapping("/users/login")
     @ResponseStatus(HttpStatus.OK)
     fun login(@Valid @RequestBody request: UserDTO.Request): UserDTO.Response {
         return service.login(request)

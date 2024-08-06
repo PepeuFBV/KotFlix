@@ -22,6 +22,12 @@ class UserDTO {
         var code: Int
     )
 
+    data class RequestEmail (
+        @field:Email(message = "Email inválido")
+        @field:NotBlank(message = "O email é obrigatório")
+        var email: String
+    )
+
     data class Response (
         @JsonProperty("id") val id: Long,
         @JsonProperty("email") var email: String,
