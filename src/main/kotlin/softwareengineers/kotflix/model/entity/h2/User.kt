@@ -1,4 +1,4 @@
-package softwareengineers.kotflix.model.entity
+package softwareengineers.kotflix.model.entity.h2
 
 import jakarta.persistence.*
 import jakarta.validation.constraints.Email

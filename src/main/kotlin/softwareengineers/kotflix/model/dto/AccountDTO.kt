@@ -1,8 +1,7 @@
 package softwareengineers.kotflix.model.dto
 
 import com.fasterxml.jackson.annotation.JsonProperty
-import softwareengineers.kotflix.model.entity.Profile
-import softwareengineers.kotflix.model.entity.User
+import softwareengineers.kotflix.model.entity.h2.User
 
 class AccountDTO {
 

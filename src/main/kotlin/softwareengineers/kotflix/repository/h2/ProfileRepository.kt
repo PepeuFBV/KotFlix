@@ -1,8 +1,8 @@
-package softwareengineers.kotflix.repository
+package softwareengineers.kotflix.repository.h2
 
 import org.springframework.data.jpa.repository.JpaRepository
 import org.springframework.stereotype.Repository
-import softwareengineers.kotflix.model.entity.Profile
+import softwareengineers.kotflix.model.entity.h2.Profile
 
 @Repository
 interface ProfileRepository: JpaRepository<Profile, Long> {

@@ -8,9 +8,9 @@ import org.springframework.web.server.ResponseStatusException
 import softwareengineers.kotflix.model.dto.AccountDTO
 import softwareengineers.kotflix.model.dto.ProfileDTO
 import softwareengineers.kotflix.model.dto.UserDTO
-import softwareengineers.kotflix.model.entity.Account
-import softwareengineers.kotflix.model.entity.User
-import softwareengineers.kotflix.repository.UserRepository
+import softwareengineers.kotflix.model.entity.h2.Account
+import softwareengineers.kotflix.model.entity.h2.User
+import softwareengineers.kotflix.repository.h2.UserRepository
 import softwareengineers.kotflix.utils.EmailService
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
