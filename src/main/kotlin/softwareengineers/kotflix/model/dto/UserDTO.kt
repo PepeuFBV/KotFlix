@@ -37,5 +37,4 @@ class UserDTO {
     data class ResponseCode (
         @JsonProperty("sentToEmail") val sentToEmail: Int
     )
-
 }

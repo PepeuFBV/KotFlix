@@ -10,7 +10,7 @@ import com.mongodb.client.MongoClients
 @Configuration
 class MongoConfig {
 
-    @Value("\${spring.data.mongodb.uri}")
+    @Value("\${spring.data.mongodb.uri:mongodb://localhost:27017/MetaDados}")
     private lateinit var mongoUri: String
 
     @Value("\${spring.data.mongodb.database:MetaDados}")
