@@ -108,7 +108,7 @@ class UserService @Autowired constructor(
     fun sendEmailCode(user: UserDTO.RequestCode): UserDTO.ResponseCode {
         val generatedCode = generateSecureCode()
 
-        emailService.sendEmail("recipient@example.com", "KotFlix - Código de Confirmação",
+        emailService.sendEmail(user.email, "KotFlix - Código de Confirmação",
             "Seu código de confirmação é $generatedCode"
         )
 

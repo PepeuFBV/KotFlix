@@ -12,7 +12,9 @@ class UserDTO {
         var email: String,
 
         @field:NotBlank(message = "A senha é obrigatória")
-        var password: String
+        var password: String,
+
+        var code: Int
     )
 
     data class RequestCode (
