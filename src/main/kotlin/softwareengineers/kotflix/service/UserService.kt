@@ -73,8 +73,6 @@ class UserService @Autowired constructor(
         }
 
         return UserDTO.Response(
-            id = updatedUser.id!!,
-            email = updatedUser.email,
             account = AccountDTO.Response(
                 savedAccount.id!!,
                 savedAccount.creationDate,
@@ -84,35 +82,44 @@ class UserService @Autowired constructor(
         )
     }
 
-    fun login(request: UserDTO.Request): UserDTO.Response {
+    fun login(request: UserDTO.Request): UserDTO.Token {
         val user = repository.findByEmail(request.email) ?:
             throw ResponseStatusException(HttpStatus.UNAUTHORIZED, "Email e/ou senha inválidos")
 
         return if (passwordEncoder.matches(request.password, user.password)) {
-            val account = user.account!!
-            val profilesDTO = account.profiles.map { profile ->
-                ProfileDTO.Response(
-                    profile.id!!,
-                    profile.name,
-                    profile.image,
-                    profile.isChildProfile
-                )
-            }
-            UserDTO.Response(
-                user.id!!, user.email, AccountDTO.Response(account.id!!, account.creationDate, account.payment!!, profilesDTO))
+            UserDTO.Token(
+                user.token
+            )
         } else {
             throw ResponseStatusException(HttpStatus.UNAUTHORIZED, "Email e/ou senha inválidos")
         }
     }
 
-    fun sendEmailCode(user: UserDTO.RequestCode): UserDTO.ResponseCode {
+    fun sendEmailCode(user: UserDTO.Request): ResponseStatusException {
         val generatedCode = generateSecureCode()
 
-        emailService.sendEmail(user.email, "KotFlix - Código de Confirmação",
-            "Seu código de confirmação é $generatedCode"
-        )
+        val usr = repository.findByEmail(user.email) ?: throw ResponseStatusException(HttpStatus.NOT_FOUND, "Usuário não encontrado")
+        usr.tempCode = generatedCode
+        usr.codeExpiration = LocalDateTime.now().plusMinutes(15)
 
-        return UserDTO.ResponseCode(1)
+        emailService.sendEmail(usr.email, "KotFlix - Código de Confirmação",
+            "Seu código de confirmação é $generatedCode e é válido por 15 minutos")
+
+        repository.save(usr)
+
+        return ResponseStatusException(HttpStatus.OK, "Código enviado com sucesso")
+    }
+
+    fun confirmCode(user: UserDTO.RequestCode): UserDTO.Token {
+        val usr = repository.findByEmail(user.email) ?: throw ResponseStatusException(HttpStatus.NOT_FOUND, "Usuário não encontrado")
+
+        if (usr.tempCode == user.code && usr.codeExpiration!!.isAfter(LocalDateTime.now())) {
+            return UserDTO.Token(
+                usr.token
+            )
+        } else {
+            throw ResponseStatusException(HttpStatus.UNAUTHORIZED, "Código inválido ou expirado")
+        }
     }
 
     fun generateSecureCode(): String {
@@ -121,7 +128,7 @@ class UserService @Autowired constructor(
         return code.toString()
     }
 
-    fun findByEmail(email: UserDTO.RequestEmail): UserDTO.Response? {
+    fun findByEmail(email: UserDTO.Request): UserDTO.Response? {
         val user = repository.findByEmail(email.email)
         return if (user != null) {
             val account = user.account!!
@@ -134,8 +141,6 @@ class UserService @Autowired constructor(
                 )
             }
             UserDTO.Response(
-                user.id!!,
-                user.email,
                 AccountDTO.Response(
                     account.id!!,
                     account.creationDate,
@@ -163,8 +168,6 @@ class UserService @Autowired constructor(
             )
         }
         return UserDTO.Response(
-            user.id!!,
-            user.email,
             AccountDTO.Response(
                 account.id!!,
                 account.creationDate,
@@ -186,8 +189,6 @@ class UserService @Autowired constructor(
                 )
             }
             UserDTO.Response(
-                it.id!!,
-                it.email,
                 AccountDTO.Response(
                     account.id!!,
                     account.creationDate,
@@ -222,8 +223,6 @@ class UserService @Autowired constructor(
             )
         }
         return UserDTO.Response(
-            savedUser.id!!,
-            savedUser.email,
             AccountDTO.Response(
                 account.id!!,
                 account.creationDate,

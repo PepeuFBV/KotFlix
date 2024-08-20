@@ -13,27 +13,33 @@ import softwareengineers.kotflix.service.UserService
 @RequestMapping("/api")
 class UserController @Autowired constructor(private val service: UserService) {
 
-    @PostMapping("/users/register")
-    @ResponseStatus(HttpStatus.CREATED)
-    fun register(@Valid @RequestBody newAccount: UserDTO.Request): UserDTO.Response {
-        return service.register(newAccount)
+    @GetMapping("/{id}")
+    fun get(@PathVariable id: Long): UserDTO.Response {
+        return service.get(id)
     }
 
-    @PostMapping("/user/user_exists")
+    @GetMapping("/users/user_exists")
     @ResponseStatus(HttpStatus.OK)
-    fun getUserByEmail(@Valid @RequestBody email: UserDTO.RequestEmail): UserDTO.Response {
+    fun getUserByEmail(@Valid @RequestBody email: UserDTO.Request): UserDTO.Response? {
         return service.findByEmail(email) ?: throw ResponseStatusException(HttpStatus.NOT_FOUND, "Usuário não encontrado")
     }
 
     @PostMapping("/auth/send_email_code")
     @ResponseStatus(HttpStatus.OK)
-    fun sendEmailCode(@Valid @RequestBody newAccount: UserDTO.RequestCode): UserDTO.ResponseCode {
+    fun sendEmailCode(@Valid @RequestBody newAccount: UserDTO.Request): ResponseStatusException {
         return service.sendEmailCode(newAccount)
     }
 
-    @GetMapping("/{id}")
-    fun get(@PathVariable id: Long): UserDTO.Response {
-        return service.get(id)
+    @GetMapping("/auth/confirm_code")
+    @ResponseStatus(HttpStatus.OK)
+    fun confirmCode(@Valid @RequestBody newAccount: UserDTO.RequestCode): UserDTO.Token {
+        return service.confirmCode(newAccount)
+    }
+
+    @PostMapping("/users/register")
+    @ResponseStatus(HttpStatus.OK)
+    fun register(@Valid @RequestBody newAccount: UserDTO.Request): UserDTO.Response {
+        return service.register(newAccount)
     }
 
     @GetMapping("/users")
@@ -53,7 +59,7 @@ class UserController @Autowired constructor(private val service: UserService) {
 
     @PostMapping("/users/login")
     @ResponseStatus(HttpStatus.OK)
-    fun login(@Valid @RequestBody request: UserDTO.Request): UserDTO.Response {
+    fun login(@Valid @RequestBody request: UserDTO.Request): UserDTO.Token {
         return service.login(request)
     }
 

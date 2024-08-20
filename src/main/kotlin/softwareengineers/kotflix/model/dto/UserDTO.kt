@@ -12,31 +12,26 @@ class UserDTO {
         var email: String,
 
         @field:NotBlank(message = "A senha é obrigatória")
-        var password: String,
-
-        var code: Int
+        var password: String
     )
 
     data class RequestCode (
         @field:Email(message = "Email inválido")
         @field:NotBlank(message = "O email é obrigatório")
         var email: String,
-        var code: Int
-    )
 
-    data class RequestEmail (
-        @field:Email(message = "Email inválido")
-        @field:NotBlank(message = "O email é obrigatório")
-        var email: String
+        @field:NotBlank(message = "A senha é obrigatória")
+        var password: String,
+
+        @field:NotBlank(message = "O código é obrigatório")
+        var code: String
     )
 
     data class Response (
-        @JsonProperty("id") val id: Long,
-        @JsonProperty("email") var email: String,
         @JsonProperty("account") val account: AccountDTO.Response
     )
 
-    data class ResponseCode (
-        @JsonProperty("sentToEmail") val sentToEmail: Int
+    data class Token (
+        @JsonProperty("token") val token: String
     )
 }
