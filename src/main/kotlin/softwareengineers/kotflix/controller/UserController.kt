@@ -36,7 +36,7 @@ class UserController @Autowired constructor(private val service: UserService) {
         return service.get(id)
     }
 
-    @GetMapping
+    @GetMapping("/users")
     fun getAll(): List<UserDTO.Response> {
         return service.getAll()
     }
