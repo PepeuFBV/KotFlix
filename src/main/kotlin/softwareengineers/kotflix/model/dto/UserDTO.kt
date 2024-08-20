@@ -15,6 +15,12 @@ class UserDTO {
         var password: String
     )
 
+    data class ExistsRequest (
+        @field:Email(message = "Email inválido")
+        @field:NotBlank(message = "O email é obrigatório")
+        var email: String
+    )
+
     data class RequestCode (
         @field:Email(message = "Email inválido")
         @field:NotBlank(message = "O email é obrigatório")
@@ -32,6 +38,7 @@ class UserDTO {
     )
 
     data class Token (
-        @JsonProperty("token") val token: String
+        @JsonProperty("token") val token: String,
+        @JsonProperty("hasPaymentMethod") val hasPaymentMethod: Boolean
     )
 }

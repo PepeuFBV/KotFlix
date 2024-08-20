@@ -20,14 +20,20 @@ class UserController @Autowired constructor(private val service: UserService) {
 
     @GetMapping("/users/user_exists")
     @ResponseStatus(HttpStatus.OK)
-    fun getUserByEmail(@Valid @RequestBody email: UserDTO.Request): UserDTO.Response? {
-        return service.findByEmail(email) ?: throw ResponseStatusException(HttpStatus.NOT_FOUND, "Usuário não encontrado")
+    fun getUserByEmail(@RequestParam email: String): UserDTO.Response? {
+        return service.findByEmail(UserDTO.ExistsRequest(email)) ?: throw ResponseStatusException(HttpStatus.NOT_FOUND, "Usuário não encontrado")
     }
 
     @PostMapping("/auth/send_email_code")
     @ResponseStatus(HttpStatus.OK)
     fun sendEmailCode(@Valid @RequestBody newAccount: UserDTO.Request): ResponseStatusException {
         return service.sendEmailCode(newAccount)
+    }
+
+    @PostMapping("/auth/send_email_code_recovery")
+    @ResponseStatus(HttpStatus.OK)
+    fun sendEmailCodeRecovery(@Valid @RequestBody newAccount: UserDTO.ExistsRequest): ResponseStatusException {
+        return service.sendEmailCodeRecovery(newAccount)
     }
 
     @GetMapping("/auth/confirm_code")
@@ -43,16 +49,19 @@ class UserController @Autowired constructor(private val service: UserService) {
     }
 
     @GetMapping("/users")
+    @ResponseStatus(HttpStatus.OK)
     fun getAll(): List<UserDTO.Response> {
         return service.getAll()
     }
 
-    @DeleteMapping("/{id}")
+    @DeleteMapping("/delete/{id}")
+    @ResponseStatus(HttpStatus.OK)
     fun delete(@PathVariable("id") id: Long) {
         service.delete(id)
     }
 
     @PutMapping("/{id}")
+    @ResponseStatus(HttpStatus.OK)
     fun update(@PathVariable id: Long, @RequestBody usuario: UserDTO.Request): UserDTO.Response {
         return service.update(id, usuario)
     }

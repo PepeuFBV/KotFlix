@@ -87,8 +87,11 @@ class UserService @Autowired constructor(
             throw ResponseStatusException(HttpStatus.UNAUTHORIZED, "Email e/ou senha inválidos")
 
         return if (passwordEncoder.matches(request.password, user.password)) {
+            val token = generateUserToken()
+            user.token = token // Update the user's token
             UserDTO.Token(
-                user.token
+                user.token,
+                user.account!!.payment == null || user.account!!.payment == ""
             )
         } else {
             throw ResponseStatusException(HttpStatus.UNAUTHORIZED, "Email e/ou senha inválidos")
@@ -98,12 +101,25 @@ class UserService @Autowired constructor(
     fun sendEmailCode(user: UserDTO.Request): ResponseStatusException {
         val generatedCode = generateSecureCode()
 
-        val usr = repository.findByEmail(user.email) ?: throw ResponseStatusException(HttpStatus.NOT_FOUND, "Usuário não encontrado")
-        usr.tempCode = generatedCode
-        usr.codeExpiration = LocalDateTime.now().plusMinutes(15)
+        // creates a new user with the email provided
+        val usr = User(email = user.email, password = user.password, tempCode = generatedCode, codeExpiration = LocalDateTime.now().plusMinutes(15))
 
         emailService.sendEmail(usr.email, "KotFlix - Código de Confirmação",
             "Seu código de confirmação é $generatedCode e é válido por 15 minutos")
+
+        repository.save(usr)
+
+        return ResponseStatusException(HttpStatus.OK, "Código enviado com sucesso")
+    }
+
+    fun sendEmailCodeRecovery(user: UserDTO.ExistsRequest): ResponseStatusException {
+        val usr = repository.findByEmail(user.email) ?: throw ResponseStatusException(HttpStatus.NOT_FOUND, "Usuário não encontrado")
+        val generatedCode = generateSecureCode()
+        usr.tempCode = generatedCode
+        usr.codeExpiration = LocalDateTime.now().plusMinutes(15)
+
+        emailService.sendEmail(usr.email, "KotFlix - Código de Recuperação de Senha",
+            "Seu código de recuperação de senha é $generatedCode e é válido por 15 minutos")
 
         repository.save(usr)
 
@@ -115,7 +131,8 @@ class UserService @Autowired constructor(
 
         if (usr.tempCode == user.code && usr.codeExpiration!!.isAfter(LocalDateTime.now())) {
             return UserDTO.Token(
-                usr.token
+                usr.token,
+                !(usr.account!!.payment.isNullOrEmpty())
             )
         } else {
             throw ResponseStatusException(HttpStatus.UNAUTHORIZED, "Código inválido ou expirado")
@@ -128,7 +145,15 @@ class UserService @Autowired constructor(
         return code.toString()
     }
 
-    fun findByEmail(email: UserDTO.Request): UserDTO.Response? {
+    fun generateUserToken(): String {
+        val chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789!@#\$%^&*()-_=+[]{}|;:,.<>?/~`"
+        val random = SecureRandom()
+        return (1..10)
+            .map { chars[random.nextInt(chars.length)] }
+            .joinToString("")
+    }
+
+    fun findByEmail(email: UserDTO.ExistsRequest): UserDTO.Response? {
         val user = repository.findByEmail(email.email)
         return if (user != null) {
             val account = user.account!!

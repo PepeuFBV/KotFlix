@@ -28,7 +28,7 @@ data class User(
     var codeExpiration: LocalDateTime? = null,
 
     @Column
-    var token: String = email.hashCode().toString(),
+    var token: String = 123456.toString(),
 
     @OneToOne(mappedBy = "user", cascade = [CascadeType.ALL], fetch = FetchType.LAZY)
     var account: Account? = null
