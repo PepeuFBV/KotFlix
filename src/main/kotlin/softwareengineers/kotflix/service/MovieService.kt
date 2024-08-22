@@ -2,6 +2,7 @@ package softwareengineers.kotflix.service
 
 // importes
 //---------------------------------------------------------------------------------------------------------
+
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.stereotype.Service
 import softwareengineers.kotflix.model.entity.mongo.Movie
@@ -19,19 +20,25 @@ class MovieService @Autowired constructor(
 ) {
     fun findMoviesByTitle(title: String): List<MovieResponseDTO> {
         require(title.isNotBlank()) { "O título do filme não pode estar em branco." }
-        val movies = repository.findByTitle(title)
-        return movies.map { toMovieResponseDTO(it) } // Retorno uma lista de MovieResponseDTO
-        // Método .map aplica uma função a todos os elementos da coleção criando uma nova coleção transformada
+        val movies = repository.findByTitleContains(title)
+        return movies.map { toMovieResponseDTO(it) }
     }
 
     //---------------------------------------------------------------------------------------------------------
 
-    fun findMoviesByGenre(genre: Genre): List<MovieResponseDTO> {
-        if (!Genre.values().contains(genre)) {
-            throw IllegalArgumentException("Gênero inválido: $genre")
+    fun findMoviesByGenre(genreStrings: List<String>): List<MovieResponseDTO> {
+        require(genreStrings.isNotEmpty()) { "Forneça pelo menos um gênero." }
+
+        // Converta a lista de strings para uma lista de enums usando Enum.entries
+        val genres = genreStrings.mapNotNull { genreString ->
+            Genre.entries.find { it.name == genreString }
         }
-        val movies = repository.findByGenre(genre)
-        return movies.map { toMovieResponseDTO(it) } // Retorno uma lista de MovieResponseDTO
+
+        // Encontre filmes pelo gênero
+        val movies = repository.findByGenre(genres)
+
+        // Converta a lista de filmes para uma lista de MovieResponseDTO
+        return movies.map { toMovieResponseDTO(it) }
     }
 
     //---------------------------------------------------------------------------------------------------------
@@ -47,42 +54,48 @@ class MovieService @Autowired constructor(
     //---------------------------------------------------------------------------------------------------------
 
     fun findMovieById(id: ObjectId): MovieResponseDTO? {
-        val movie = repository.findById(id).orElse(null) ?: return null
-        return toMovieResponseDTO(movie)
+        return repository.findById(id) // findById retorna um Optional<Movie>
+            .map { toMovieResponseDTO(it) } // Se o Optional não for vazio, mapeia o objeto para um MovieResponseDTO
+            .orElse(null) // Se o Optional for vazio, retorna null
     }
 
     //---------------------------------------------------------------------------------------------------------
 
     fun saveMovie(movie: Movie): MovieResponseDTO { // Criei apenas para criar mesmo, mas o usuário não vai salvar filmes
-        validateMovie(movie)
-        val savedMovie = repository.save(movie)
-        return toMovieResponseDTO(savedMovie)
+        // Não pode ter o ID pré-definido
+        require(movie.id == null) { "O ID do filme não pode ser pré-definido." }
+
+        validateMovie(movie) // Valida o filme antes de salvar
+        val savedMovie = repository.save(movie) // Salva o filme no banco de dados
+        return toMovieResponseDTO(savedMovie) // Converte o filme salvo para um DTO e retorna
     }
 
     //---------------------------------------------------------------------------------------------------------
 
     fun deleteMovieById(id: ObjectId) { // Criei apenas para criar mesmo, mas o usuário não vai deletar filmes
-        if (!repository.existsById(id)) {
-            throw IllegalArgumentException("Filme com ID $id não encontrado.")
+        if (!repository.existsById(id)) { // Verifica se o filme com o ID existe
+            throw IllegalArgumentException("Filme com ID $id não encontrado.") // Se não existir, lança uma exceção
         }
-        repository.deleteById(id)
+        repository.deleteById(id) // Se existir, deleta o filme
     }
 
     //---------------------------------------------------------------------------------------------------------
 
     fun updateMovie(id: ObjectId, updatedMovie: Movie): MovieResponseDTO? {
-        if (!repository.existsById(id)) {
-            throw IllegalArgumentException("Filme com ID $id não encontrado.")
+        if (!repository.existsById(id)) { // Verifica se o filme com o ID fornecido existe
+            throw IllegalArgumentException("Filme com ID $id não encontrado.") // Se não existir, lança uma exceção
         }
-        validateMovie(updatedMovie)
-        val movieWithId = updatedMovie.copy(id = id)
-        val savedMovie = repository.save(movieWithId)
-        return toMovieResponseDTO(savedMovie)
+        validateMovie(updatedMovie) // Valida o filme atualizado
+        val movieWithId = updatedMovie.copy(id = id) // Copia o filme atualizado e adiciona o ID
+        val savedMovie = repository.save(movieWithId) // Salva o filme atualizado
+        return toMovieResponseDTO(savedMovie)  // Converte o filme salvo para um DTO e retorna
     }
 
+    //---------------------------------------------------------------------------------------------------------
+
     fun findAllMovies(): List<MovieResponseDTO> {
-        val movies = repository.findAll()
-        return movies.map { toMovieResponseDTO(it) }
+        val movies = repository.findAll() // Busca todos os filmes
+        return movies.map { toMovieResponseDTO(it) } // Converte a lista de filmes para uma lista de MovieResponseDTO
     }
 
     //---------------------------------------------------------------------------------------------------------
@@ -96,8 +109,8 @@ class MovieService @Autowired constructor(
         require(movie.director.isNotEmpty()) { "O filme deve ter pelo menos um diretor." }
         require(movie.actors.isNotEmpty()) { "O filme deve ter pelo menos um ator." }
         require(movie.posterUrl.isNullOrBlank()) { "A URL do pôster do filme não pode estar em branco." }
-        require(movie.videoUrl.isNullOrBlank()) { "A URL do vídeo do filme não pode estar em branco." }
-        require(movie.imageUrl.isNullOrBlank()) { "A URL da imagem de exibição do filme não pode estar em branco." }
+        requireNotNull(movie.videoUrl ?: "") { "A URL do vídeo do filme não pode ser nula." }
+        requireNotNull(movie.imageUrl ?: "") { "A URL da imagem de exibição do filme não pode ser nula." }
     }
 
     //---------------------------------------------------------------------------------------------------------
@@ -105,25 +118,19 @@ class MovieService @Autowired constructor(
     // Essa abordagem de criar uma função dedicada para converter a entidade em um DTO é uma excelente prática
     // Ela mantém o código mais organizado, reutilizável e facilita a manutenção ao separar claramente a lógica de conversão da lógica de negócio.
     fun toMovieResponseDTO(movie: Movie): MovieResponseDTO {
-        // Converte List<Genre> para List<String> usando .name para pegar o nome do enum
-        val genresAsString = movie.genre.map { it.name }
-
-        // Formata a data (LocalDate ou LocalDateTime) para String no formato desejado
-        val releaseYear = movie.releaseDate.year.toString() // estou pegando apenas o ANO!
-
         return MovieResponseDTO(
-            id = movie.id.toString(),           // Converte ObjectId para String
-            title = movie.title,
-            description = movie.description,
-            genre = genresAsString,             // Lista de Strings a partir do enum
-            releaseDate = releaseYear,          // Data formatada para String
-            duration = movie.duration,
-            rating = movie.rating,
-            director = movie.director,          // Supondo que seja uma lista de strings
-            actors = movie.actors,              // Supondo que seja uma lista de strings
-            posterUrl = movie.posterUrl ?: "",  // Substitui null por string vazia
-            videoUrl = movie.videoUrl ?: "",    // Substitui null por string vazia
-            imageUrl = movie.imageUrl ?: ""     // Substitui null por string vazia
+            id = movie.id?.toHexString() ?: "",                 // Converte ObjectId para String
+            title = movie.title,                                // Título do filme
+            description = movie.description,                    // Descrição do filme
+            genre = movie.genre.map { it.name },                // Converte lista de Genre para lista de String
+            releaseDate = movie.releaseDate.toString(),         // Data formatada para String
+            duration = movie.duration,                          // Duração do filme
+            rating = movie.rating,                              // Avaliação do filme
+            director = movie.director,                          // Supondo que seja uma lista de strings
+            actors = movie.actors,                              // Supondo que seja uma lista de strings
+            posterUrl = movie.posterUrl ?: "",                  // Substitui null por string vazia
+            videoUrl = movie.videoUrl ?: "",                    // Substitui null por string vazia
+            imageUrl = movie.imageUrl ?: ""                     // Substitui null por string vazia
         )
     }
 

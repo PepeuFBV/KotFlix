@@ -10,5 +10,6 @@ enum class Genre {
     THRILLER,
     FANTASY,
     ANIMATION,
-    MYSTERY
+    MYSTERY,
+    ScienceFiction
 }
