@@ -38,4 +38,10 @@ class UserDTO {
         @JsonProperty("sentToEmail") val sentToEmail: Int
     )
 
+    data class Token (
+        @JsonProperty("token") val token: String,
+        @JsonProperty("hasConfirmedEmail") val hasConfirmedEmail: Boolean,
+        @JsonProperty("hasConfirmedPayment") val hasConfirmedPayment: Boolean
+    )
+
 }

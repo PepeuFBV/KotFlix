@@ -35,10 +35,16 @@ class UserService @Autowired constructor(
         // Encrypt the password
         val encryptedPassword = passwordEncoder.encode(request.password)
 
+        // Generate a token for the user
+        val token = generateUserToken()
+
         // Create a new user with the encrypted password
         val user = User(
             email = request.email,
-            password = encryptedPassword
+            password = encryptedPassword,
+            hasCofirmedEmail = false,
+            hasConfirmedPayment = false,
+            token = token
         )
 
         // Save the user in the database
@@ -76,7 +82,7 @@ class UserService @Autowired constructor(
             id = updatedUser.id!!,
             email = updatedUser.email,
             account = AccountDTO.Response(
-                savedAccount.id!!,
+                savedAccount.user.id!!,
                 savedAccount.creationDate,
                 savedAccount.payment!!,
                 profilesDTO
@@ -84,41 +90,73 @@ class UserService @Autowired constructor(
         )
     }
 
-    fun login(request: UserDTO.Request): UserDTO.Response {
-        val user = repository.findByEmail(request.email) ?:
-            throw ResponseStatusException(HttpStatus.UNAUTHORIZED, "Email e/ou senha inválidos")
-
-        return if (passwordEncoder.matches(request.password, user.password)) {
-            val account = user.account!!
-            val profilesDTO = account.profiles.map { profile ->
-                ProfileDTO.Response(
-                    profile.id!!,
-                    profile.name,
-                    profile.image,
-                    profile.isChildProfile
-                )
-            }
-            UserDTO.Response(
-                user.id!!, user.email, AccountDTO.Response(account.id!!, account.creationDate, account.payment!!, profilesDTO))
-        } else {
-            throw ResponseStatusException(HttpStatus.UNAUTHORIZED, "Email e/ou senha inválidos")
+    fun login(request: UserDTO.Request): UserDTO.Token {
+        val user = repository.findByEmail(request.email) ?: throw ResponseStatusException(HttpStatus.NOT_FOUND, "Usuário inexistente")
+        if (!passwordEncoder.matches(request.password, user.password)) {
+            throw ResponseStatusException(HttpStatus.UNAUTHORIZED, "Senha incorreta")
         }
+        return UserDTO.Token(
+            token = user.token!!,
+            hasConfirmedEmail = user.hasCofirmedEmail!!,
+            hasConfirmedPayment = user.hasConfirmedPayment!!
+        )
     }
 
-    fun sendEmailCode(user: UserDTO.RequestCode): UserDTO.ResponseCode {
+    fun sendEmailCode(user: UserDTO.Request): ResponseStatusException {
         val generatedCode = generateSecureCode()
 
-        emailService.sendEmail("recipient@example.com", "KotFlix - Código de Confirmação",
-            "Seu código de confirmação é $generatedCode"
+        val codeExpiration = LocalDateTime.now().plusMinutes(15).format(DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm:ss"))
+
+        // creates a new user with the email provided
+        val usr = User(
+            email = user.email,
+            password = user.password,
+            tempCode = generatedCode,
+            codeExpiration = codeExpiration,
+            hasCofirmedEmail = false,
+            hasConfirmedPayment = false
         )
 
-        return UserDTO.ResponseCode(1)
+        emailService.sendEmail(usr.email, "KotFlix - Código de Confirmação",
+            "Seu código de confirmação é $generatedCode e é válido por 15 minutos")
+
+        repository.save(usr)
+
+        return ResponseStatusException(HttpStatus.OK, "Código enviado com sucesso")
+    }
+
+    fun confirmCode(code: UserDTO.RequestCode): UserDTO.Token {
+        val user = repository.findByEmail(code.email) ?: throw ResponseStatusException(HttpStatus.NOT_FOUND, "Usuário inexistente")
+
+        val expirationDate = user.codeExpiration?.let { LocalDateTime.parse(it, DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm:ss")) }
+        if (LocalDateTime.now().isAfter(expirationDate)) {
+            throw ResponseStatusException(HttpStatus.BAD_REQUEST, "Código de confirmação expirado")
+        }
+
+        user.hasCofirmedEmail = true
+        user.tempCode = null
+        user.codeExpiration = null
+        user.token = generateUserToken()
+        val savedUser = repository.save(user)
+        return UserDTO.Token(
+            token = savedUser.token!!,
+            hasConfirmedEmail = savedUser.hasCofirmedEmail!!,
+            hasConfirmedPayment = savedUser.hasConfirmedPayment!!
+        )
     }
 
     fun generateSecureCode(): String {
         val random = SecureRandom()
         val code = random.nextInt(900000) + 100000
         return code.toString()
+    }
+
+    fun generateUserToken(): String {
+        val chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789!@#\$%^&*()-_=+[]{}|;:,.<>?/~`"
+        val random = SecureRandom()
+        return (1..10)
+            .map { chars[random.nextInt(chars.length)] }
+            .joinToString("")
     }
 
     fun findByEmail(email: UserDTO.RequestEmail): UserDTO.Response? {
@@ -137,7 +175,7 @@ class UserService @Autowired constructor(
                 user.id!!,
                 user.email,
                 AccountDTO.Response(
-                    account.id!!,
+                    account.user.id!!,
                     account.creationDate,
                     account.payment!!,
                     profilesDTO
@@ -166,7 +204,7 @@ class UserService @Autowired constructor(
             user.id!!,
             user.email,
             AccountDTO.Response(
-                account.id!!,
+                account.user.id!!,
                 account.creationDate,
                 account.payment!!,
                 profilesDTO
@@ -189,7 +227,7 @@ class UserService @Autowired constructor(
                 it.id!!,
                 it.email,
                 AccountDTO.Response(
-                    account.id!!,
+                    account.user.id!!,
                     account.creationDate,
                     account.payment!!,
                     profilesDTO
@@ -225,7 +263,7 @@ class UserService @Autowired constructor(
             savedUser.id!!,
             savedUser.email,
             AccountDTO.Response(
-                account.id!!,
+                account.user.id!!,
                 account.creationDate,
                 account.payment!!,
                 profilesDTO

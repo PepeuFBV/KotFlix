@@ -13,30 +13,47 @@ import softwareengineers.kotflix.service.UserService
 @RequestMapping("/user")
 class UserController @Autowired constructor(private val service: UserService) {
 
-    @PostMapping("/auth/register")
-    @ResponseStatus(HttpStatus.CREATED)
-    fun register(@Valid @RequestBody newAccount: UserDTO.Request): UserDTO.Response {
-        return service.register(newAccount)
+    // Recebe um email e uma senha, verifica se o usuário existe e retorna um token de autenticação
+    @PostMapping("/auth/login")
+    @ResponseStatus(HttpStatus.OK)
+    fun login(@Valid @RequestBody request: UserDTO.Request): UserDTO.Token {
+        return service.login(request)
     }
 
+    // Recebe um email, verifica se o usuário existe no banco de dados e retorna seu token de autenticação
     @PostMapping("/auth/user_exists")
     @ResponseStatus(HttpStatus.OK)
     fun getUserByEmail(@Valid @RequestBody email: UserDTO.RequestEmail): UserDTO.Response {
         return service.findByEmail(email) ?: throw ResponseStatusException(HttpStatus.NOT_FOUND, "Usuário não encontrado")
     }
 
+    // Recebe um email e uma senha, cria um novo usuário e retorna um token de autenticação
+    @PostMapping("/auth/register")
+    @ResponseStatus(HttpStatus.CREATED)
+    fun register(@Valid @RequestBody newAccount: UserDTO.Request): UserDTO.Response {
+        return service.register(newAccount)
+    }
+
+    @PostMapping("/auth/confirm_code")
+    @ResponseStatus(HttpStatus.OK)
+    fun confirmCode(@Valid @RequestBody code: UserDTO.RequestCode): UserDTO.Token {
+        return service.confirmCode(code)
+    }
+
+    // Envia um código de verificação para o email do usuário e retorna OK
     @PostMapping("/auth/send_email_code")
     @ResponseStatus(HttpStatus.OK)
-    fun sendEmailCode(@Valid @RequestBody newAccount: UserDTO.RequestCode): UserDTO.ResponseCode {
+    fun sendEmailCode(@Valid @RequestBody newAccount: UserDTO.Request): ResponseStatusException {
         return service.sendEmailCode(newAccount)
     }
 
-    @GetMapping("/{id}")
-    fun get(@PathVariable id: Long): UserDTO.Response {
+    // todo: remove this endpoint
+    @GetMapping("/get{id}")
+    fun get(@RequestParam id: Long): UserDTO.Response {
         return service.get(id)
     }
 
-    @GetMapping
+    @GetMapping("/all")
     fun getAll(): List<UserDTO.Response> {
         return service.getAll()
     }
@@ -53,10 +70,6 @@ class UserController @Autowired constructor(private val service: UserService) {
         return service.update(id, usuario)
     }
 
-    @PostMapping("/auth/login")
-    @ResponseStatus(HttpStatus.OK)
-    fun login(@Valid @RequestBody request: UserDTO.Request): UserDTO.Response {
-        return service.login(request)
-    }
+
 
 }
