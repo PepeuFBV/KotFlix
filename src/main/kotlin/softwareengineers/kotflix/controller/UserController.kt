@@ -10,16 +10,16 @@ import softwareengineers.kotflix.service.UserService
 
 @CrossOrigin(origins=["*"])
 @RestController
-@RequestMapping("/api")
+@RequestMapping("/user")
 class UserController @Autowired constructor(private val service: UserService) {
 
-    @PostMapping("/users/register")
+    @PostMapping("/auth/register")
     @ResponseStatus(HttpStatus.CREATED)
     fun register(@Valid @RequestBody newAccount: UserDTO.Request): UserDTO.Response {
         return service.register(newAccount)
     }
 
-    @PostMapping("/user/user_exists")
+    @PostMapping("/auth/user_exists")
     @ResponseStatus(HttpStatus.OK)
     fun getUserByEmail(@Valid @RequestBody email: UserDTO.RequestEmail): UserDTO.Response {
         return service.findByEmail(email) ?: throw ResponseStatusException(HttpStatus.NOT_FOUND, "Usuário não encontrado")
@@ -41,17 +41,19 @@ class UserController @Autowired constructor(private val service: UserService) {
         return service.getAll()
     }
 
+    // todo: remove this endpoint
     @DeleteMapping("/{id}")
     fun delete(@PathVariable("id") id: Long) {
         service.delete(id)
     }
 
+    // todo: remove this endpoint
     @PutMapping("/{id}")
     fun update(@PathVariable id: Long, @RequestBody usuario: UserDTO.Request): UserDTO.Response {
         return service.update(id, usuario)
     }
 
-    @PostMapping("/users/login")
+    @PostMapping("/auth/login")
     @ResponseStatus(HttpStatus.OK)
     fun login(@Valid @RequestBody request: UserDTO.Request): UserDTO.Response {
         return service.login(request)
