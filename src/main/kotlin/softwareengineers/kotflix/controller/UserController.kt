@@ -13,7 +13,7 @@ import softwareengineers.kotflix.service.UserService
 @RequestMapping("/user")
 class UserController @Autowired constructor(private val service: UserService) {
 
-    // Recebe um email e uma senha, verifica se o usuário existe e retorna um token de autenticação
+    // Recebe um email e uma senha, verifica se o usuário existe e gera um token de autenticação
     @PostMapping("/auth/login")
     @ResponseStatus(HttpStatus.OK)
     fun login(@Valid @RequestBody request: UserDTO.Request): UserDTO.Token {

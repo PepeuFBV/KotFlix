@@ -32,7 +32,7 @@ data class User(
     var tempCode: String? = null,
 
     @Column
-    var codeExpiration: String? = null,
+    var codeExpiration: LocalDateTime? = null,
 
     @Column
     var hasCofirmedEmail: Boolean? = false,

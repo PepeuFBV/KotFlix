@@ -25,7 +25,6 @@ class UserService @Autowired constructor(
 ) {
 
     fun register(request: UserDTO.Request): UserDTO.Response {
-
         // Check if an account with the same email already exists
         val existingUser = repository.findByEmail(request.email)
         if (existingUser != null) {
@@ -96,7 +95,7 @@ class UserService @Autowired constructor(
             throw ResponseStatusException(HttpStatus.UNAUTHORIZED, "Senha incorreta")
         }
         return UserDTO.Token(
-            token = user.token!!,
+            token = generateUserToken(),
             hasConfirmedEmail = user.hasCofirmedEmail!!,
             hasConfirmedPayment = user.hasConfirmedPayment!!
         )
@@ -105,16 +104,14 @@ class UserService @Autowired constructor(
     fun sendEmailCode(user: UserDTO.Request): ResponseStatusException {
         val generatedCode = generateSecureCode()
 
-        val codeExpiration = LocalDateTime.now().plusMinutes(15).format(DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm:ss"))
+        val codeExpiration = LocalDateTime.now().plusMinutes(15)
 
         // creates a new user with the email provided
         val usr = User(
             email = user.email,
             password = user.password,
             tempCode = generatedCode,
-            codeExpiration = codeExpiration,
-            hasCofirmedEmail = false,
-            hasConfirmedPayment = false
+            codeExpiration = codeExpiration
         )
 
         emailService.sendEmail(usr.email, "KotFlix - Código de Confirmação",
@@ -128,7 +125,7 @@ class UserService @Autowired constructor(
     fun confirmCode(code: UserDTO.RequestCode): UserDTO.Token {
         val user = repository.findByEmail(code.email) ?: throw ResponseStatusException(HttpStatus.NOT_FOUND, "Usuário inexistente")
 
-        val expirationDate = user.codeExpiration?.let { LocalDateTime.parse(it, DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm:ss")) }
+        val expirationDate = user.codeExpiration?.let { LocalDateTime.parse(it.format(DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm:ss")), DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm:ss")) }
         if (LocalDateTime.now().isAfter(expirationDate)) {
             throw ResponseStatusException(HttpStatus.BAD_REQUEST, "Código de confirmação expirado")
         }
