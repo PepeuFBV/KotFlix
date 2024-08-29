@@ -28,6 +28,16 @@ class UserDTO {
         var email: String
     )
 
+    data class RequestPayment (
+        var token: String,
+        @field:NotBlank(message = "O método de pagamento é obrigatório")
+        var payment: String
+    )
+
+    data class RequestToken (
+        val token: String
+    )
+
     data class Response (
         @JsonProperty("id") val id: Long,
         @JsonProperty("email") var email: String,

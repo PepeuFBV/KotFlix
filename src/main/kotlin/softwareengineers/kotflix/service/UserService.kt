@@ -90,7 +90,13 @@ class UserService @Autowired constructor(
     }
 
     fun login(request: UserDTO.Request): UserDTO.Token {
+        // Check if the user exists
         val user = repository.findByEmail(request.email) ?: throw ResponseStatusException(HttpStatus.NOT_FOUND, "Usuário inexistente")
+
+        // If the user hasnt confirmed email, throw an exception
+        if (!user.hasCofirmedEmail!!) throw ResponseStatusException(HttpStatus.UNAUTHORIZED, "Email não confirmado")
+
+        // If the user hasnt confirmed payment, throw an exception
         if (!passwordEncoder.matches(request.password, user.password)) {
             throw ResponseStatusException(HttpStatus.UNAUTHORIZED, "Senha incorreta")
         }
@@ -101,18 +107,12 @@ class UserService @Autowired constructor(
         )
     }
 
-    fun sendEmailCode(user: UserDTO.Request): ResponseStatusException {
+    fun sendEmailCode(user: UserDTO.RequestEmail): ResponseStatusException {
+        val usr = repository.findByEmail(user.email) ?: throw ResponseStatusException(HttpStatus.NOT_FOUND, "Usuário inexistente")
+
         val generatedCode = generateSecureCode()
-
-        val codeExpiration = LocalDateTime.now().plusMinutes(15)
-
-        // creates a new user with the email provided
-        val usr = User(
-            email = user.email,
-            password = user.password,
-            tempCode = generatedCode,
-            codeExpiration = codeExpiration
-        )
+        usr.tempCode = generatedCode
+        usr.codeExpiration = LocalDateTime.now().plusMinutes(15)
 
         emailService.sendEmail(usr.email, "KotFlix - Código de Confirmação",
             "Seu código de confirmação é $generatedCode e é válido por 15 minutos")
@@ -126,14 +126,12 @@ class UserService @Autowired constructor(
         val user = repository.findByEmail(code.email) ?: throw ResponseStatusException(HttpStatus.NOT_FOUND, "Usuário inexistente")
 
         val expirationDate = user.codeExpiration?.let { LocalDateTime.parse(it.format(DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm:ss")), DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm:ss")) }
+
         if (LocalDateTime.now().isAfter(expirationDate)) {
-            throw ResponseStatusException(HttpStatus.BAD_REQUEST, "Código de confirmação expirado")
+            throw ResponseStatusException(HttpStatus.UNAUTHORIZED, "Código de confirmação expirado")
         }
 
         user.hasCofirmedEmail = true
-        user.tempCode = null
-        user.codeExpiration = null
-        user.token = generateUserToken()
         val savedUser = repository.save(user)
         return UserDTO.Token(
             token = savedUser.token!!,
@@ -183,6 +181,13 @@ class UserService @Autowired constructor(
         }
     }
 
+    fun sendPayment(payment: UserDTO.RequestPayment): ResponseStatusException {
+        val user = repository.findByToken(payment.token) ?: throw ResponseStatusException(HttpStatus.NOT_FOUND, "Usuário inexistente")
+        user.hasConfirmedPayment = true
+        repository.save(user)
+        return ResponseStatusException(HttpStatus.OK, "Método de pagamento confirmado com sucesso")
+    }
+
     fun get(id: Long): UserDTO.Response {
         val user = repository.findById(id).orElseThrow {
             ResponseStatusException(HttpStatus.NOT_FOUND, "Usuário inexistente")
@@ -206,6 +211,29 @@ class UserService @Autowired constructor(
                 account.payment!!,
                 profilesDTO
             )
+        )
+    }
+
+    fun getByToken(request: UserDTO.RequestToken): UserDTO.Response {
+        var user = repository.findByToken(request.token) ?: throw ResponseStatusException(HttpStatus.NOT_FOUND, "Usuário inexistente")
+        return UserDTO.Response (
+            user.id!!,
+            user.email,
+            user.account!!.let {
+                AccountDTO.Response(
+                    it.user.id!!,
+                    it.creationDate,
+                    it.payment!!,
+                    it.profiles.map { profile ->
+                        ProfileDTO.Response(
+                            profile.id!!,
+                            profile.name,
+                            profile.image,
+                            profile.isChildProfile
+                        )
+                    }
+                )
+            }
         )
     }
 

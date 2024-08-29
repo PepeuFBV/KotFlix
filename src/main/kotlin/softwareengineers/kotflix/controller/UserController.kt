@@ -43,14 +43,26 @@ class UserController @Autowired constructor(private val service: UserService) {
     // Envia um código de verificação para o email do usuário e retorna OK
     @PostMapping("/auth/send_email_code")
     @ResponseStatus(HttpStatus.OK)
-    fun sendEmailCode(@Valid @RequestBody newAccount: UserDTO.Request): ResponseStatusException {
+    fun sendEmailCode(@Valid @RequestBody newAccount: UserDTO.RequestEmail): ResponseStatusException {
         return service.sendEmailCode(newAccount)
+    }
+
+    // Atualiza o metodo de pagamento do usuário
+    @PostMapping("/auth/send_payment")
+    @ResponseStatus(HttpStatus.OK)
+    fun sendPayment(@Valid @RequestBody payment: UserDTO.RequestPayment): ResponseStatusException {
+        return service.sendPayment(payment)
     }
 
     // todo: remove this endpoint
     @GetMapping("/get{id}")
     fun get(@RequestParam id: Long): UserDTO.Response {
         return service.get(id)
+    }
+
+    @GetMapping("/get_by_token")
+    fun getByToken(@RequestBody request: UserDTO.RequestToken): UserDTO.Response {
+        return service.getByToken(request)
     }
 
     @GetMapping("/all")
@@ -69,7 +81,5 @@ class UserController @Autowired constructor(private val service: UserService) {
     fun update(@PathVariable id: Long, @RequestBody usuario: UserDTO.Request): UserDTO.Response {
         return service.update(id, usuario)
     }
-
-
 
 }
