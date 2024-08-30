@@ -28,6 +28,16 @@ class UserDTO {
         var email: String
     )
 
+    data class RequestPayment (
+        var token: String,
+        @field:NotBlank(message = "O método de pagamento é obrigatório")
+        var payment: String
+    )
+
+    data class RequestToken (
+        val token: String
+    )
+
     data class Response (
         @JsonProperty("id") val id: Long,
         @JsonProperty("email") var email: String,
@@ -36,6 +46,12 @@ class UserDTO {
 
     data class ResponseCode (
         @JsonProperty("sentToEmail") val sentToEmail: Int
+    )
+
+    data class Token (
+        @JsonProperty("token") val token: String,
+        @JsonProperty("hasConfirmedEmail") val hasConfirmedEmail: Boolean,
+        @JsonProperty("hasConfirmedPayment") val hasConfirmedPayment: Boolean
     )
 
 }
