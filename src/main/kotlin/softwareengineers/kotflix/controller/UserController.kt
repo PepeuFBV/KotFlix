@@ -54,6 +54,13 @@ class UserController @Autowired constructor(private val service: UserService) {
         return service.sendPayment(payment)
     }
 
+    // Muda a senha do usuário
+    @PostMapping("/auth/change_password")
+    @ResponseStatus(HttpStatus.OK)
+    fun changePassword(@Valid @RequestBody request: UserDTO.RequestChangePassword): ResponseStatusException {
+        return service.changePassword(request)
+    }
+
     // todo: remove this endpoint
     @GetMapping("/get{id}")
     fun get(@RequestParam id: Long): UserDTO.Response {

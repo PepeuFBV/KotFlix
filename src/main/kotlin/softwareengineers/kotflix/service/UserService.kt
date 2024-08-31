@@ -100,8 +100,13 @@ class UserService @Autowired constructor(
         if (!passwordEncoder.matches(request.password, user.password)) {
             throw ResponseStatusException(HttpStatus.UNAUTHORIZED, "Senha incorreta")
         }
+
+        // Generate a new token for the user
+        user.token = generateUserToken()
+        repository.save(user)
+
         return UserDTO.Token(
-            token = generateUserToken(),
+            token = user.token!!,
             hasConfirmedEmail = user.hasCofirmedEmail!!,
             hasConfirmedPayment = user.hasConfirmedPayment!!
         )
@@ -186,6 +191,13 @@ class UserService @Autowired constructor(
         user.hasConfirmedPayment = true
         repository.save(user)
         return ResponseStatusException(HttpStatus.OK, "Método de pagamento confirmado com sucesso")
+    }
+
+    fun changePassword(request: UserDTO.RequestChangePassword): ResponseStatusException {
+        val user = repository.findByToken(request.token) ?: throw ResponseStatusException(HttpStatus.NOT_FOUND, "Usuário inexistente")
+        user.password = passwordEncoder.encode(request.password)
+        repository.save(user)
+        return ResponseStatusException(HttpStatus.OK, "Senha alterada com sucesso")
     }
 
     fun get(id: Long): UserDTO.Response {

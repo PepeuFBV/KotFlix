@@ -38,6 +38,13 @@ class UserDTO {
         val token: String
     )
 
+    data class RequestChangePassword (
+        @field:NotBlank(message = "O token é obrigatório")
+        var token: String,
+        @field:NotBlank(message = "A senha é obrigatória")
+        var password: String
+    )
+
     data class Response (
         @JsonProperty("id") val id: Long,
         @JsonProperty("email") var email: String,
