@@ -14,10 +14,10 @@ class EmailService @Autowired constructor(private val javaMailSender: JavaMailSe
 
     fun sendEmail(to: String, subject: String, text: String) {
         val message = SimpleMailMessage()
-        message.from = from
+        message.setFrom(from)
         message.setTo(to)
-        message.subject = subject
-        message.text = text
+        message.setSubject(subject)
+        message.setText(text)
         javaMailSender.send(message)
     }
 
