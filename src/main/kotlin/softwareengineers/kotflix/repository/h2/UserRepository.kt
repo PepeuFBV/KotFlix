@@ -1,9 +1,8 @@
-package softwareengineers.kotflix.repository
+package softwareengineers.kotflix.repository.h2
 
 import org.springframework.data.jpa.repository.JpaRepository
 import org.springframework.stereotype.Repository
-import softwareengineers.kotflix.model.dto.UserDTO
-import softwareengineers.kotflix.model.entity.User
+import softwareengineers.kotflix.model.entity.h2.User
 
 @Repository
 interface UserRepository: JpaRepository<User, Long> {

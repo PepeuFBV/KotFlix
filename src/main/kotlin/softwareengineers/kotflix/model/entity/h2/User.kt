@@ -1,4 +1,4 @@
-package softwareengineers.kotflix.model.entity
+package softwareengineers.kotflix.model.entity.h2
 
 import jakarta.persistence.*
 import jakarta.validation.constraints.Email
@@ -21,6 +21,15 @@ data class User(
     @field:Size(min = 8, message = "A Senha deve ter, no mínimo, 8 dígitos")
     @field:NotBlank(message = "Senha não pode ser vazia")
     var password: String,
+
+    @Column
+    var tempCode: String? = null,
+
+    @Column
+    var codeExpiration: LocalDateTime? = null,
+
+    @Column
+    var token: String = 123456.toString(),
 
     @OneToOne(mappedBy = "user", cascade = [CascadeType.ALL], fetch = FetchType.LAZY)
     var account: Account? = null,

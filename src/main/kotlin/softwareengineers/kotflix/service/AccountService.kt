@@ -6,8 +6,8 @@ import org.springframework.stereotype.Service
 import org.springframework.web.server.ResponseStatusException
 import softwareengineers.kotflix.model.dto.AccountDTO
 import softwareengineers.kotflix.model.dto.ProfileDTO
-import softwareengineers.kotflix.model.entity.Account
-import softwareengineers.kotflix.repository.AccountRepository
+import softwareengineers.kotflix.model.entity.h2.Account
+import softwareengineers.kotflix.repository.h2.AccountRepository
 
 @Service
 class AccountService @Autowired constructor(private val repository: AccountRepository) {
