@@ -8,14 +8,14 @@ import java.time.LocalDate
 
 interface MovieRepository : MongoRepository<Movie, ObjectId> {
 
-    // método para buscar filmes pelo título
+    // method to find movies by title
     fun findByTitle(title: String): List<Movie>
 
-    // método para buscar filmes por gênero
+    // method to find movies by genre
     fun findByGenre(genre: Genre): List<Movie>
 
-    // métodos para buscar filmes por data de lançamento (caso precise)
+    // method to find movies by release date
     fun findByReleaseDate(releaseDate: LocalDate): List<Movie>
 
-    // Se necessário criar buscar mais complexas, usar annotation @Query
+    // If more complex searches are needed, use the @Query annotation
 }
