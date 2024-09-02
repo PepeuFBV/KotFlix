@@ -22,15 +22,6 @@ data class User(
     @field:NotBlank(message = "Senha não pode ser vazia")
     var password: String,
 
-    @Column
-    var tempCode: String? = null,
-
-    @Column
-    var codeExpiration: LocalDateTime? = null,
-
-    @Column
-    var token: String = 123456.toString(),
-
     @OneToOne(mappedBy = "user", cascade = [CascadeType.ALL], fetch = FetchType.LAZY)
     var account: Account? = null,
 
