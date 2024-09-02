@@ -10,7 +10,7 @@ data class Account(
 
     val creationDate: String,
 
-    var payment: String? = "",
+    var payment: String? = "pending",
 
     @OneToMany(mappedBy = "account", cascade = [CascadeType.ALL], fetch = FetchType.LAZY)
     var profiles: List<Profile> = mutableListOf(),
