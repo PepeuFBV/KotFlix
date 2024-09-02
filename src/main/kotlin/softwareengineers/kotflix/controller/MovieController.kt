@@ -14,24 +14,25 @@ import java.time.LocalDate
 class MovieController @Autowired constructor(
     private val movieService: MovieService
 ) {
-    // Nessa classe você não encontrará tratamento de exceções com try_cath porque a classe GlobalExceptionHandler trata todas as possíveis
-    // exceções que podem ser lançadas nesse controller (IllegalArgumentException)
 
-    // Buscar filmes por título
+    // The class GlobalExceptionHandler is responsible for handling all exceptions that can be thrown in this controller
+    // (IllegalArgumentException)
+
+    // Search movies by title
     @GetMapping("/title/{title}")
     fun findMoviesByTitle(@PathVariable title: String): ResponseEntity<List<MovieResponseDTO>> {
         val movies = movieService.findMoviesByTitle(title)
         return ResponseEntity.ok(movies)
     }
 
-    // Buscar filmes por gênero
+    // Search movies by genre
     @GetMapping("/genre/{genre}")
     fun findMoviesByGenre(@PathVariable genre: Genre): ResponseEntity<List<MovieResponseDTO>> {
         val movies = movieService.findMoviesByGenre(genre)
         return ResponseEntity.ok(movies)
     }
 
-    // Buscar filmes por data de lançamento
+    // Search movies by release date
     @GetMapping("/releaseDate/{releaseDate}")
     fun findMoviesByReleaseDate(@PathVariable releaseDate: String): ResponseEntity<List<MovieResponseDTO>> {
         val date = LocalDate.parse(releaseDate)
@@ -39,17 +40,17 @@ class MovieController @Autowired constructor(
         return ResponseEntity.ok(movies)
     }
 
-    // Buscar filmes por ID
+    // Search movies by director
     @GetMapping("/{id}")
     fun findMovieById(@PathVariable id: String): ResponseEntity<MovieResponseDTO> {
         val objectId = ObjectId(id)
         val movie = movieService.findMovieById(objectId)
 
-        // Se o movie encontrado não é null entra no bloco let e envia uma reposta HTTP 200 e o objeto se não...
-        // 404 not found
+        // If movie isn't null, it enters the let block and returns a HTTP 200 response with the object, otherwise, 404 not found
         return movie?.let { ResponseEntity.ok(it) } ?: ResponseEntity.notFound().build()
     }
 
+    // Get all movies
     @GetMapping
     fun getAllMovies(): ResponseEntity<List<MovieResponseDTO>> {
         val movies = movieService.findAllMovies()
