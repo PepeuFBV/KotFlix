@@ -3,6 +3,7 @@ package softwareengineers.kotflix.controller
 import jakarta.validation.Valid
 import org.springframework.http.HttpStatus
 import org.springframework.beans.factory.annotation.Autowired
+import org.springframework.http.ResponseEntity
 import org.springframework.web.server.ResponseStatusException
 import org.springframework.web.bind.annotation.*
 import softwareengineers.kotflix.model.dto.UserDTO
@@ -23,9 +24,10 @@ class UserController @Autowired constructor(private val service: UserService) {
     // Receives an email, checks if the user exists in the database and returns status
     @PostMapping("/auth/user_exists")
     @ResponseStatus(HttpStatus.OK)
-    fun getUserByEmail(@Valid @RequestBody email: UserDTO.RequestEmail): UserDTO.Response {
-        if (service.findByEmail(email.email) != null) { // only checks if the user exists, not returning any sensitive information
-            return UserDTO.Response(email = email.email, account = null)
+    fun getUserByEmail(@Valid @RequestBody email: UserDTO.RequestEmail): ResponseEntity<String> {
+        val requestEmail = UserDTO.RequestEmail(email.email)
+        if (service.findByEmail(requestEmail) != null) { // only checks if the user exists, not returning any sensitive information
+            return ResponseEntity.ok("Usuário encontrado")
         } else {
             throw ResponseStatusException(HttpStatus.NOT_FOUND, "Usuário não encontrado")
         }
