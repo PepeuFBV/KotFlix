@@ -13,48 +13,53 @@ import softwareengineers.kotflix.service.UserService
 @RequestMapping("/user")
 class UserController @Autowired constructor(private val service: UserService) {
 
-    // Recebe um email e uma senha, verifica se o usuário existe e gera um token de autenticação
+    // Receives an email and a password, checks if the user exists in the database and returns its authentication token
     @PostMapping("/auth/login")
     @ResponseStatus(HttpStatus.OK)
     fun login(@Valid @RequestBody request: UserDTO.Request): UserDTO.Token {
         return service.login(request)
     }
 
-    // Recebe um email, verifica se o usuário existe no banco de dados e retorna seu token de autenticação
+    // Receives an email, checks if the user exists in the database and returns status
     @PostMapping("/auth/user_exists")
     @ResponseStatus(HttpStatus.OK)
     fun getUserByEmail(@Valid @RequestBody email: UserDTO.RequestEmail): UserDTO.Response {
-        return service.findByEmail(email) ?: throw ResponseStatusException(HttpStatus.NOT_FOUND, "Usuário não encontrado")
+        if (service.findByEmail(email.email) != null) { // only checks if the user exists, not returning any sensitive information
+            return UserDTO.Response(email = email.email, account = null)
+        } else {
+            throw ResponseStatusException(HttpStatus.NOT_FOUND, "Usuário não encontrado")
+        }
     }
 
-    // Recebe um email e uma senha, cria um novo usuário e retorna um token de autenticação
+    // Receives an email and a password, creates a new user and returns its authentication token
     @PostMapping("/auth/register")
     @ResponseStatus(HttpStatus.CREATED)
     fun register(@Valid @RequestBody newAccount: UserDTO.Request): UserDTO.Response {
         return service.register(newAccount)
     }
 
+    // Receives an email and a code, checks if the code is correct and returns a new authentication token generated for the user
     @PostMapping("/auth/confirm_code")
     @ResponseStatus(HttpStatus.OK)
     fun confirmCode(@Valid @RequestBody code: UserDTO.RequestCode): UserDTO.Token {
         return service.confirmCode(code)
     }
 
-    // Envia um código de verificação para o email do usuário e retorna OK
+    // Sends a verification code to the user's email and returns OK
     @PostMapping("/auth/send_email_code")
     @ResponseStatus(HttpStatus.OK)
     fun sendEmailCode(@Valid @RequestBody newAccount: UserDTO.RequestEmail): ResponseStatusException {
         return service.sendEmailCode(newAccount)
     }
 
-    // Atualiza o metodo de pagamento do usuário
+    // Update the user's payment method
     @PostMapping("/auth/send_payment")
     @ResponseStatus(HttpStatus.OK)
     fun sendPayment(@Valid @RequestBody payment: UserDTO.RequestPayment): ResponseStatusException {
         return service.sendPayment(payment)
     }
 
-    // Muda a senha do usuário
+    // Changes the user's password
     @PostMapping("/auth/change_password")
     @ResponseStatus(HttpStatus.OK)
     fun changePassword(@Valid @RequestBody request: UserDTO.RequestChangePassword): ResponseStatusException {
@@ -67,11 +72,13 @@ class UserController @Autowired constructor(private val service: UserService) {
         return service.get(id)
     }
 
+    // Receives a token and returns the user's information
     @GetMapping("/get_by_token")
     fun getByToken(@RequestBody request: UserDTO.RequestToken): UserDTO.Response {
         return service.getByToken(request)
     }
 
+    // todo: remove this endpoint
     @GetMapping("/all")
     fun getAll(): List<UserDTO.Response> {
         return service.getAll()
