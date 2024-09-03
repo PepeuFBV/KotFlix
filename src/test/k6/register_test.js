@@ -10,7 +10,7 @@ export let options = {
     ],
 };
 
-export default function () {
+export default function() {
 
     const fakeEmail = `${uuidv4().replace(/W/, '')}@gmail.com`
     const fakePassword = 'password123!'
