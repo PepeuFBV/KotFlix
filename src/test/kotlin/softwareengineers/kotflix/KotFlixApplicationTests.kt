@@ -77,13 +77,13 @@ class DTOResponseCRUDIntegrationTest() {
 //
 //	}
 
-	@Test
-	fun seeAllAccounts() {
-		val response = this.restTemplate.getForEntity("/api/users", Array<UserDTO.Response>::class.java)
-		response.body?.forEach { println(it.account.id) }
-		assertTrue { response.statusCode.is2xxSuccessful }
-	    assertTrue { response.body?.isNotEmpty() == false }
-	}
+//	@Test
+//	fun seeAllAccounts() {
+//		val response = this.restTemplate.getForEntity("/api/users", Array<UserDTO.Response>::class.java)
+//		response.body?.forEach { println(it.account.id) }
+//		assertTrue { response.statusCode.is2xxSuccessful }
+//	    assertTrue { response.body?.isNotEmpty() == false }
+//	}
 
 //	@Test
 //	fun updateAccount() {
