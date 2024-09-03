@@ -167,6 +167,7 @@ class UserService @Autowired constructor(
     fun sendPayment(payment: UserDTO.RequestPayment): ResponseStatusException {
         val user = repository.findByToken(payment.token) ?: throw ResponseStatusException(HttpStatus.NOT_FOUND, "Usuário inexistente")
         user.hasConfirmedPayment = true
+        user.account!!.payment = payment.payment
         repository.save(user)
         return ResponseStatusException(HttpStatus.OK, "Método de pagamento confirmado com sucesso")
     }
