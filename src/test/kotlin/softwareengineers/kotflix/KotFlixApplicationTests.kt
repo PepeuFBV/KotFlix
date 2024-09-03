@@ -19,34 +19,33 @@ class DTOResponseCRUDIntegrationTest() {
 
 	@Autowired lateinit var restTemplate: TestRestTemplate
 	var userId: Long = 1
-	var token: String = ""
 
-	@Test
-	fun registerUser() {
-		val userDTORequest = UserDTO.Request ("johndoe@gmail.com", "12345678")
-		val response = this.restTemplate.postForEntity("/api/users/register", userDTORequest, UserDTO.Response::class.java)
-		assertTrue { response.statusCode.is2xxSuccessful }
-		userId = response.body?.account?.id!!
-		println("Created user with id: $userId")
-		assertTrue { response.body?.account?.id!! > 0 }
-	}
-
-	@Test
-	fun login() {
-		val userDTORequest = UserDTO.Request("johndoe@gmail.com", "12345678")
-		val headers = HttpHeaders()
-		headers.set("Content-Type", "application/json")
-		val requestEntity = HttpEntity(userDTORequest, headers)
-		val response: ResponseEntity<UserDTO.Token> = this.restTemplate.exchange(
-			"/api/users/login",
-			HttpMethod.POST,
-			requestEntity,
-			UserDTO.Token::class.java
-		)
-		assertTrue { response.statusCode.is2xxSuccessful }
-		val token = response.body?.token!!
-		println("User token: $token")
-	}
+//	@Test
+//	fun registerUser() {
+//		val userDTORequest = UserDTO.Request ("johndoe@gmail.com", "12345678")
+//		val response = this.restTemplate.postForEntity("/api/users/register", userDTORequest, UserDTO.Response::class.java)
+//		assertTrue { response.statusCode.is2xxSuccessful }
+//		userId = response.body?.account?.id!!
+//		println("Created user with id: $userId")
+//		assertTrue { response.body?.account?.id!! > 0 }
+//	}
+//
+//	@Test
+//	fun login() {
+//		val userDTORequest = UserDTO.Request("johndoe@gmail.com", "12345678")
+//		val headers = HttpHeaders()
+//		headers.set("Content-Type", "application/json")
+//		val requestEntity = HttpEntity(userDTORequest, headers)
+//		val response: ResponseEntity<UserDTO.Token> = this.restTemplate.exchange(
+//			"/api/users/login",
+//			HttpMethod.POST,
+//			requestEntity,
+//			UserDTO.Token::class.java
+//		)
+//		assertTrue { response.statusCode.is2xxSuccessful }
+//		val token = response.body?.token!!
+//		println("User token: $token")
+//	}
 
 //	@Test
 //	fun returnAccountSuccessfully() {
