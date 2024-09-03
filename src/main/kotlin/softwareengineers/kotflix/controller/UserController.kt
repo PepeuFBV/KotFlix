@@ -32,7 +32,7 @@ class UserController @Autowired constructor(private val service: UserService) {
     // Receives an email and a password, creates a new user and returns its authentication token
     @PostMapping("/auth/register")
     @ResponseStatus(HttpStatus.CREATED)
-    fun register(@Valid @RequestBody newAccount: UserDTO.Request): UserDTO.Response {
+    fun register(@Valid @RequestBody newAccount: UserDTO.Request): UserDTO.TokenResponse {
         return service.register(newAccount)
     }
 

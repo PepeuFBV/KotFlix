@@ -73,4 +73,8 @@ class UserDTO {
         @JsonProperty("hasConfirmedPayment") val hasConfirmedPayment: Boolean
     )
 
+    data class TokenResponse (
+        @JsonProperty("token") val token: String
+    )
+
 }

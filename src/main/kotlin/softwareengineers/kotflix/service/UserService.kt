@@ -24,7 +24,7 @@ class UserService @Autowired constructor(
     private val emailService: EmailService
 ) {
 
-    fun register(request: UserDTO.Request): UserDTO.Response {
+    fun register(request: UserDTO.Request): UserDTO.TokenResponse {
         // Check if an account with the same email already exists
         val existingUser = repository.findByEmail(request.email)
         if (existingUser != null) {
@@ -77,15 +77,8 @@ class UserService @Autowired constructor(
             )
         }
 
-        return UserDTO.Response(
-            id = updatedUser.id!!,
-            email = updatedUser.email,
-            account = AccountDTO.Response(
-                savedAccount.user.id!!,
-                savedAccount.creationDate,
-                savedAccount.payment!!,
-                profilesDTO
-            )
+        return UserDTO.TokenResponse(
+            token
         )
     }
 
