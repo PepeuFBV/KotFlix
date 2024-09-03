@@ -24,13 +24,9 @@ class UserController @Autowired constructor(private val service: UserService) {
     // Receives an email, checks if the user exists in the database and returns status
     @PostMapping("/auth/user_exists")
     @ResponseStatus(HttpStatus.OK)
-    fun getUserByEmail(@Valid @RequestBody email: UserDTO.RequestEmail): ResponseEntity<String> {
+    fun getUserByEmail(@Valid @RequestBody email: UserDTO.RequestEmail): ResponseStatusException {
         val requestEmail = UserDTO.RequestEmail(email.email)
-        if (service.findByEmail(requestEmail) != null) { // only checks if the user exists, not returning any sensitive information
-            return ResponseEntity.ok("Usuário encontrado")
-        } else {
-            throw ResponseStatusException(HttpStatus.NOT_FOUND, "Usuário não encontrado")
-        }
+        return service.findByEmail(requestEmail)
     }
 
     // Receives an email and a password, creates a new user and returns its authentication token
@@ -82,7 +78,7 @@ class UserController @Autowired constructor(private val service: UserService) {
 
     // todo: remove this endpoint
     @GetMapping("/all")
-    fun getAll(): List<UserDTO.Response> {
+    fun getAll(): List<UserDTO.DebugResponse> {
         return service.getAll()
     }
 

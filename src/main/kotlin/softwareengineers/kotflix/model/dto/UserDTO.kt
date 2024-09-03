@@ -45,6 +45,18 @@ class UserDTO {
         var password: String
     )
 
+    data class DebugResponse (
+        @JsonProperty("id") val id: Long,
+        @JsonProperty("email") var email: String,
+        @JsonProperty("password") var password: String,
+        @JsonProperty("token") val token: String,
+        @JsonProperty("tempCode") val tempCode: String,
+        @JsonProperty("codeExpiration") val codeExpiration: String,
+        @JsonProperty("hasConfirmedEmail") val hasConfirmedEmail: Boolean,
+        @JsonProperty("hasConfirmedPayment") val hasConfirmedPayment: Boolean,
+        @JsonProperty("account") val account: AccountDTO.Response,
+    )
+
     data class Response (
         @JsonProperty("id") val id: Long,
         @JsonProperty("email") var email: String,

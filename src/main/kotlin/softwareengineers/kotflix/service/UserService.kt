@@ -159,31 +159,9 @@ class UserService @Autowired constructor(
             .joinToString("")
     }
 
-    fun findByEmail(email: UserDTO.RequestEmail): UserDTO.Response? {
-        val user = repository.findByEmail(email.email)
-        return if (user != null) {
-            val account = user.account!!
-            val profilesDTO = account.profiles.map { profile ->
-                ProfileDTO.Response(
-                    profile.id!!,
-                    profile.name,
-                    profile.image,
-                    profile.isChildProfile
-                )
-            }
-            UserDTO.Response(
-                user.id!!,
-                user.email,
-                AccountDTO.Response(
-                    account.user.id!!,
-                    account.creationDate,
-                    account.payment!!,
-                    profilesDTO
-                )
-            )
-        } else {
-            null
-        }
+    fun findByEmail(email: UserDTO.RequestEmail): ResponseStatusException {
+        val user = repository.findByEmail(email.email) ?: throw ResponseStatusException(HttpStatus.NOT_FOUND, "Usuário inexistente")
+        return ResponseStatusException(HttpStatus.OK, "Usuário encontrado")
     }
 
     fun sendPayment(payment: UserDTO.RequestPayment): ResponseStatusException {
@@ -249,25 +227,30 @@ class UserService @Autowired constructor(
         )
     }
 
-    fun getAll(): List<UserDTO.Response> {
-        return repository.findAll().map {
-            val account = it.account!!
-            val profilesDTO = account.profiles.map { profile ->
-                ProfileDTO.Response(
-                    profile.id!!,
-                    profile.name,
-                    profile.image,
-                    profile.isChildProfile
-                )
-            }
-            UserDTO.Response(
-                it.id!!,
-                it.email,
+    // returns all users with their respective id, email and account
+    fun getAll(): List<UserDTO.DebugResponse> {
+        return repository.findAll().map { user ->
+            UserDTO.DebugResponse(
+                user.id!!,
+                user.email,
+                user.password,
+                user.token?: "", // atribute always exists
+                user.tempCode?: "", // atribute always exists
+                user.codeExpiration?.format(DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm:ss"))?: "", // atribute always exists
+                user.hasCofirmedEmail?: false, // atribute always exists
+                user.hasConfirmedPayment?: false, // atribute always exists
                 AccountDTO.Response(
-                    account.user.id!!,
-                    account.creationDate,
-                    account.payment!!,
-                    profilesDTO
+                    user.account!!.user.id!!,
+                    user.account!!.creationDate,
+                    user.account!!.payment!!,
+                    user.account!!.profiles.map { profile ->
+                        ProfileDTO.Response(
+                            profile.id!!,
+                            profile.name,
+                            profile.image,
+                            profile.isChildProfile
+                        )
+                    }
                 )
             )
         }
