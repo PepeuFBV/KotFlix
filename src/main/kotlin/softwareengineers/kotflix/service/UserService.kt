@@ -28,7 +28,7 @@ class UserService @Autowired constructor(
         // Check if an account with the same email already exists
         val existingUser = repository.findByEmail(request.email)
         if (existingUser != null) {
-            throw ResponseStatusException(HttpStatus.BAD_REQUEST, "Já existe uma conta cadastrada com este email")
+            throw ResponseStatusException(HttpStatus.CONFLICT, "Já existe uma conta cadastrada com este email")
         }
 
         // Encrypt the password
