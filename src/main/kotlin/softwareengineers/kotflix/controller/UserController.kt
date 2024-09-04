@@ -35,11 +35,18 @@ class UserController @Autowired constructor(private val service: UserService) {
         return service.register(newAccount)
     }
 
-    // Receives an email and a code, checks if the code is correct and returns a new authentication token generated for the user
+    // Receives an token and a code, checks if the code is correct and returns a new authentication token generated for the user
     @PostMapping("/auth/confirm_code")
     @ResponseStatus(HttpStatus.OK)
     fun confirmCode(@Valid @RequestBody code: UserDTO.RequestCode): UserDTO.Token {
         return service.confirmCode(code)
+    }
+
+    // Receives an email and a code, checks if the code is correct and returns a new authentication token generated for the user
+    @PostMapping("/auth/confirm_code_email")
+    @ResponseStatus(HttpStatus.OK)
+    fun confirmCodeEmail(@Valid @RequestBody code: UserDTO.RequestCodeEmail): UserDTO.TokenResponse {
+        return service.confirmCodeEmail(code)
     }
 
     // Sends a verification code to the user's email and returns OK

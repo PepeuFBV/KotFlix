@@ -155,6 +155,26 @@ class UserService @Autowired constructor(
         )
     }
 
+    fun confirmCodeEmail(data: UserDTO.RequestCodeEmail): UserDTO.TokenResponse {
+        val user = repository.findByEmail(data.email) ?: throw ResponseStatusException(HttpStatus.NOT_FOUND, "Usuário inexistente")
+
+        val expirationDate = user.codeExpiration?.let { LocalDateTime.parse(it.format(DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm:ss")), DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm:ss")) }
+
+        if (LocalDateTime.now().isAfter(expirationDate)) {
+            throw ResponseStatusException(HttpStatus.UNAUTHORIZED, "Código de confirmação expirado")
+        }
+
+        if (user.tempCode != data.code.toString()) {
+            throw ResponseStatusException(HttpStatus.UNAUTHORIZED, "Código de confirmação inválido")
+        }
+
+        val savedUser = repository.save(user)
+
+        return UserDTO.TokenResponse(
+            savedUser.token!!
+        )
+    }
+
     fun generateSecureCode(): String {
         val random = SecureRandom()
         val code = random.nextInt(900000) + 100000

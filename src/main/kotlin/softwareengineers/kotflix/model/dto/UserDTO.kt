@@ -20,6 +20,13 @@ class UserDTO {
         var code: Int
     )
 
+    data class RequestCodeEmail (
+        @field:Email(message = "Email inválido")
+        @field:NotBlank(message = "O email é obrigatório")
+        var email: String,
+        var code: Int
+    )
+
     data class RequestEmail (
         @field:Email(message = "Email inválido")
         @field:NotBlank(message = "O email é obrigatório")
