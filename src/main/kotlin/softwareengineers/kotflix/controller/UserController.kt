@@ -46,7 +46,7 @@ class UserController @Autowired constructor(private val service: UserService) {
     // Sends a verification code to the user's email and returns OK
     @PostMapping("/auth/send_email_code")
     @ResponseStatus(HttpStatus.OK)
-    fun sendEmailCode(@Valid @RequestBody newAccount: UserDTO.RequestEmail): ResponseStatusException {
+    fun sendEmailCode(@Valid @RequestBody newAccount: UserDTO.RequestToken): ResponseStatusException {
         return service.sendEmailCode(newAccount)
     }
 

@@ -16,9 +16,7 @@ class UserDTO {
     )
 
     data class RequestCode (
-        @field:Email(message = "Email inválido")
-        @field:NotBlank(message = "O email é obrigatório")
-        var email: String,
+        var token: String,
         var code: Int
     )
 
