@@ -86,9 +86,6 @@ class UserService @Autowired constructor(
         // Check if the user exists
         val user = repository.findByEmail(request.email) ?: throw ResponseStatusException(HttpStatus.NOT_FOUND, "Usuário inexistente")
 
-        // If the user hasnt confirmed email, throw an exception
-        if (!user.hasCofirmedEmail!!) throw ResponseStatusException(HttpStatus.UNAUTHORIZED, "Email não confirmado")
-
         // If the user hasnt confirmed payment, throw an exception
         if (!passwordEncoder.matches(request.password, user.password)) {
             throw ResponseStatusException(HttpStatus.UNAUTHORIZED, "Senha incorreta")
