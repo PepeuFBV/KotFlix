@@ -117,6 +117,21 @@ class UserService @Autowired constructor(
         return ResponseStatusException(HttpStatus.OK, "Código enviado com sucesso")
     }
 
+    fun sendEmailCodeEmail(usr: UserDTO.RequestEmail): ResponseStatusException {
+        val user = repository.findByEmail(usr.email) ?: throw ResponseStatusException(HttpStatus.NOT_FOUND, "Usuário inexistente")
+
+        val generatedCode = generateSecureCode()
+        user.tempCode = generatedCode
+        user.codeExpiration = LocalDateTime.now().plusMinutes(15)
+
+        emailService.sendEmail(user.email, "KotFlix - Código de Confirmação",
+            "Seu código de confirmação é $generatedCode e é válido por 15 minutos")
+
+        repository.save(user)
+
+        return ResponseStatusException(HttpStatus.OK, "Código enviado com sucesso")
+    }
+
     fun confirmCode(data: UserDTO.RequestCode): UserDTO.Token {
         val user = repository.findByToken(data.token) ?: throw ResponseStatusException(HttpStatus.NOT_FOUND, "Usuário inexistente")
 

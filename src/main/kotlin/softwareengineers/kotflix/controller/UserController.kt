@@ -25,8 +25,7 @@ class UserController @Autowired constructor(private val service: UserService) {
     @PostMapping("/auth/user_exists")
     @ResponseStatus(HttpStatus.OK)
     fun getUserByEmail(@Valid @RequestBody email: UserDTO.RequestEmail): ResponseStatusException {
-        val requestEmail = UserDTO.RequestEmail(email.email)
-        return service.findByEmail(requestEmail)
+        return service.findByEmail(email)
     }
 
     // Receives an email and a password, creates a new user and returns its authentication token
@@ -48,6 +47,13 @@ class UserController @Autowired constructor(private val service: UserService) {
     @ResponseStatus(HttpStatus.OK)
     fun sendEmailCode(@Valid @RequestBody newAccount: UserDTO.RequestToken): ResponseStatusException {
         return service.sendEmailCode(newAccount)
+    }
+
+    // Sends a verification code to the user's email and returns OK, but only the email is required on the request
+    @PostMapping("/auth/send_email_code_email")
+    @ResponseStatus(HttpStatus.OK)
+    fun sendEmailCodeEmail(@Valid @RequestBody email: UserDTO.RequestEmail): ResponseStatusException {
+        return service.sendEmailCodeEmail(email)
     }
 
     // Update the user's payment method
