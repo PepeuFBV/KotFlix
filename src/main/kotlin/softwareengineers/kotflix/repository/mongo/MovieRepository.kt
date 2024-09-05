@@ -11,33 +11,28 @@ import java.time.LocalDate
 interface MovieRepository : MongoRepository<Movie, ObjectId> {
 
     // Search movies by title
+    // { 'title': { \$regex: ?0, \$options: 'i' } }
+    // title: is the field we want to search
+    // \$regex: is a MongoDB operator that allows searching by regular expressions
+    // ?0: is the first parameter passed to the findByTitleContains method
+    // \$options: 'i' is an option that makes the search case-insensitive, i.e., it does not differentiate between uppercase and lowercase
+    // The findByTitleContains method receives a string and returns a list of movies that contain the string in the title
     @Query("{ 'title': { \$regex: ?0, \$options: 'i' } }")
     fun findByTitleContains(title: String): List<Movie>
 
     // Method for searching movies by release date (if needed)
     fun findByReleaseDate(releaseDate: LocalDate): List<Movie>
 
-    @Query("{ 'genre': { \$in: ?0 } }") // Query to search movies by genre
+    // Query to search movies by genre
+    // { 'genre': { \$in: ?0 } }
+    // genre: is the field we want to search
+    // \$in: is a MongoDB operator that checks if the field is contained in a list
+    // ?0: is the first parameter passed to the findByGenre method
+    // The findByGenre method receives a list of genres and returns a list of movies that contain at least one of the genres in the list
+    @Query("{ 'genre': { \$in: ?0 } }")
     fun findByGenre(genres: List<Genre>): List<Movie>
 
-    // Explicação da @Query FindByGenre:
-    // { 'genre': { \$in: ?0 } }
-    // genre: é o campo que queremos buscar
-    // \$in: é um operador do MongoDB que verifica se o campo está contido em uma lista
-    // ?0: é o primeiro parâmetro passado para o método findByGenre
-    // O método findByGenre recebe uma lista de gêneros e retorna uma lista de filmes que contêm pelo menos um dos gêneros da lista
-
-    // Explicação da @Query FindByTitleContains:
-    // { 'title': { \$regex: ?0, \$options: 'i' } }
-    // title: é o campo que queremos buscar
-    // \$regex: é um operador do MongoDB que permite fazer buscas por expressões regulares
-    // ?0: é o primeiro parâmetro passado para o método findByTitleContains
-    // \$options: 'i' é uma opção que faz a busca ser case-insensitive, ou seja, não diferencia maiúsculas de minúsculas
-    // O método findByTitleContains recebe uma string e retorna uma lista de filmes que contêm a string no título
-
-    // Exemplo de uso dos métodos para os endpoints:
-
+    // Endpoints usage examples:
     // GET /series/searchByGenre?genres=Action,Drama
-
     // GET /series/searchByTitle?title=nar
 }

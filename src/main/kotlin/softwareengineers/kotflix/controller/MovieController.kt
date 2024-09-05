@@ -70,8 +70,8 @@ class MovieController @Autowired constructor(
         }
     }
 
-    // formato esperado para id é uma string hexadecimal de 24 caracteres Ex: {60c72b2f9b1e8b5f3c1f3c9f}
     // Search movies by id, the expected format is a hexadecimal string composed by 24 characters
+    // Expected format for id is a hexadecimal string of 24 characters Ex: {60c72b2f9b1e8b5f3c1f3c9f}
     @GetMapping("/{id}")
     fun findById(@PathVariable id: String): ResponseEntity<MovieResponseDTO> {
         return try {
@@ -80,13 +80,14 @@ class MovieController @Autowired constructor(
             if (movie != null) {
                 ResponseEntity.ok(movie)
             } else {
-                ResponseEntity.status(HttpStatus.NOT_FOUND).body(null) // Retorna erro 404 se o filme não for encontrado
+                ResponseEntity.status(HttpStatus.NOT_FOUND).body(null) // If movie not found, return 404
             }
         } catch (e: IllegalArgumentException) {
-            return ResponseEntity.badRequest().build() // Retorna erro 400 se o ID não for válido
+            return ResponseEntity.badRequest().build() // If id isn't valid, return 400
         }
     }
 
+    // Search all movies
     @GetMapping
     fun findAll(): ResponseEntity<List<MovieResponseDTO>> {
         val movies = movieService.findAllMovies()

@@ -1,8 +1,5 @@
 package softwareengineers.kotflix.controller
 
-// importes
-//---------------------------------------------------------------------------------------------------------
-
 import org.bson.types.ObjectId
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.http.HttpStatus
@@ -14,14 +11,13 @@ import org.springframework.web.bind.annotation.RestController
 import softwareengineers.kotflix.model.dto.EpisodeResponseDTO
 import softwareengineers.kotflix.service.EpisodeService
 
-//---------------------------------------------------------------------------------------------------------
-
 @RestController
 @RequestMapping("/api/episode")
 class EpisodeController @Autowired constructor(
     private val episodeService: EpisodeService
 ){
 
+    // Search for episodes by title
     @GetMapping("/title/{title}")
     fun findByTitle(@PathVariable title: String) : ResponseEntity<List<EpisodeResponseDTO>> {
         if (title.isBlank()) {
@@ -36,6 +32,7 @@ class EpisodeController @Autowired constructor(
         }
     }
 
+    // Search for episodes by season number and episode number
     @GetMapping("/{seasonId}/number/{number}")
     fun findByNumber(
         @PathVariable seasonId: String,
@@ -57,6 +54,7 @@ class EpisodeController @Autowired constructor(
         } ?: ResponseEntity.notFound().build()
     }
 
+    // Search for all episodes of a season
     @GetMapping("/season/{seasonId}")
     fun findAll(@PathVariable seasonId: String) : ResponseEntity<List<EpisodeResponseDTO>> {
         val objectId = try {
@@ -66,15 +64,16 @@ class EpisodeController @Autowired constructor(
         }
 
         return try {
-            val episodes = episodeService.findAllEpisodes(objectId) // Busca todos os episódios de uma temporada
+            val episodes = episodeService.findAllEpisodes(objectId)
             ResponseEntity.ok(episodes)
-        } catch (e: IllegalArgumentException) { // Se não encontrar episódios
+        } catch (e: IllegalArgumentException) { // If can't find episodes
             ResponseEntity.status(HttpStatus.NOT_FOUND).body(emptyList())
         }
     }
 
-    // formato esperado para id é uma string hexadecimal de 24 caracteres Ex: {60c72b2f9b1e8b5f3c1f3c9f}
-    @GetMapping("/{id}") // Busca um episódio pelo ID
+    // Search for an episode by ID
+    // Expected format for id is a 24-character hexadecimal string Ex: {60c72b2f9b1e8b5f3c1f3c9f}
+    @GetMapping("/{id}")
     fun findById(@PathVariable id: String) : ResponseEntity<EpisodeResponseDTO> {
         return try {
             val episodeId = ObjectId(id)

@@ -1,18 +1,14 @@
 package softwareengineers.kotflix.model.dto
 
-/**
- * Classe responsável por enviar os dados de uma serie para o front-end.
- * Os campos são opcionais (nullable) quando eles podem não estar presentes.
- * */
 data class SerieResponseDTO (
-    var id: String,                                 // Identificador único da série
-    var seasonIds: List<String> = emptyList(),      // Lista de identificadores únicos das temporadas
-    var title: String,                              // Título da série
-    var releaseDate: String,                        // Data de lançamento
-    var genre: List<String>,                        // Gênero da série
-    var description: String,                        // Descrição da série
-    var director: List<String>,                     // Diretor(es) da série
-    var actors: List<String>,                       // Atores principais da série
-    var videoUrl: String = "",                     // URL do vídeo de apresentação da série
-    var imageUrl: String = ""                      // URL da imagem de capa da série
+    var id: String,
+    var seasonIds: List<String> = emptyList(),
+    var title: String,
+    var releaseDate: String,
+    var genre: List<String>,
+    var description: String,
+    var director: List<String>,
+    var actors: List<String>,
+    var videoUrl: String = "",
+    var imageUrl: String = ""
 )

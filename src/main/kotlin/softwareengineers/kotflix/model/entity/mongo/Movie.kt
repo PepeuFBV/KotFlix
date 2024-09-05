@@ -7,10 +7,10 @@ import org.bson.types.ObjectId
 import softwareengineers.kotflix.utils.Genre
 import java.time.LocalDate
 
-@Document(collection = "movie") // Uma entidade gerenciado pelo spring mongo db deve ter a annotation @Document no lugar de @Entity
+@Document(collection = "movie") // @Document for MongoDB
 data class Movie(
     @Id
-    var id: ObjectId? = null, // mongo gerá automáticamente o id quando você inserir, não precisa se preocupar
+    var id: ObjectId? = null, // MongoDB already generates an ID
 
     @field:NotBlank(message = "O filme é necessário ter um nome válido!")
     var title: String,
@@ -25,7 +25,7 @@ data class Movie(
     var releaseDate: LocalDate,
 
     @field:Min(value = 1, message = "A duração deve ser maior que 0!")
-    var duration: Int, // Armazena a duração em minutos
+    var duration: Int,
 
     var rating: String? = null,
 

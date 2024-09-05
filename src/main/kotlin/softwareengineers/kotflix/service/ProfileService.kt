@@ -6,5 +6,4 @@ import softwareengineers.kotflix.repository.h2.ProfileRepository
 
 @Service
 class ProfileService @Autowired constructor(private val repository: ProfileRepository) {
-
 }
