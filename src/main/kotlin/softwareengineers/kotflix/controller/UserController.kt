@@ -107,4 +107,11 @@ class UserController @Autowired constructor(private val service: UserService) {
         return service.update(id, usuario)
     }
 
+    // todo: remove this endpoint
+    @PostMapping("/get_user_data_by_token")
+    @ResponseStatus(HttpStatus.OK)
+    fun getDataByToken(@RequestBody request: UserDTO.RequestToken): UserDTO.DebugResponse {
+        return service.getDataByToken(request)
+    }
+
 }
