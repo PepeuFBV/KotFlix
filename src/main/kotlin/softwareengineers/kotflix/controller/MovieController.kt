@@ -2,12 +2,13 @@ package softwareengineers.kotflix.controller
 
 import org.bson.types.ObjectId
 import org.springframework.beans.factory.annotation.Autowired
+import org.springframework.http.HttpStatus
 import org.springframework.http.ResponseEntity
 import org.springframework.web.bind.annotation.*
 import softwareengineers.kotflix.model.dto.MovieResponseDTO
 import softwareengineers.kotflix.service.MovieService
-import softwareengineers.kotflix.utils.Genre
 import java.time.LocalDate
+import java.time.format.DateTimeParseException
 
 @RestController
 @RequestMapping("/api/movies")
@@ -18,44 +19,79 @@ class MovieController @Autowired constructor(
     // The class GlobalExceptionHandler is responsible for handling all exceptions that can be thrown in this controller
     // (IllegalArgumentException)
 
-    // Search movies by title
+    // Search movies by title with regex functions
     @GetMapping("/title/{title}")
-    fun findMoviesByTitle(@PathVariable title: String): ResponseEntity<List<MovieResponseDTO>> {
-        val movies = movieService.findMoviesByTitle(title)
-        return ResponseEntity.ok(movies)
+    fun findByTitle(@PathVariable title: String): ResponseEntity<List<MovieResponseDTO>> {
+        if (title.isBlank()) { // Verifica se o título é vazio
+            return ResponseEntity.badRequest().body(emptyList())
+        }
+        val movies = movieService.findMoviesByTitle(title) // Busca os filmes
+
+        return if (movies.isEmpty()) { // Verifica se a lista de filmes está vazia
+            ResponseEntity.status(HttpStatus.NOT_FOUND).body(emptyList())
+        }else {
+            ResponseEntity.ok(movies)
+        }
     }
 
     // Search movies by genre
-    @GetMapping("/genre/{genre}")
-    fun findMoviesByGenre(@PathVariable genre: Genre): ResponseEntity<List<MovieResponseDTO>> {
-        val movies = movieService.findMoviesByGenre(genre)
-        return ResponseEntity.ok(movies)
+    @GetMapping("/genre")
+    fun findByGenre(@RequestParam(value = "genres") genres: List<String>): ResponseEntity<List<MovieResponseDTO>> {
+        if (genres.isEmpty()) {
+            return ResponseEntity.badRequest().body(emptyList())
+        }
+
+        val movies = movieService.findMoviesByGenre(genres)
+
+        return if (movies.isEmpty()) {
+            ResponseEntity.status(HttpStatus.NOT_FOUND).body(emptyList())
+        } else {
+            ResponseEntity.ok(movies)
+        }
     }
 
-    // Search movies by release date
+    // Search movies by releaseDate, the format is 'yyyy-MM-dd'
     @GetMapping("/releaseDate/{releaseDate}")
-    fun findMoviesByReleaseDate(@PathVariable releaseDate: String): ResponseEntity<List<MovieResponseDTO>> {
-        val date = LocalDate.parse(releaseDate)
-        val movies = movieService.findMoviesByReleaseDate(date)
-        return ResponseEntity.ok(movies)
+    fun findByReleaseDate(@PathVariable releaseDate: String): ResponseEntity<List<MovieResponseDTO>> {
+        return try {
+            val parsedDate = LocalDate.parse(releaseDate) // Tenta converter a string para LocalDate
+            if (parsedDate.isAfter(LocalDate.now())) { // Verifica se a data é no futuro
+                ResponseEntity.badRequest().body(emptyList()) // Retorna erro 400 se a data estiver no futuro
+            } else {
+                val series = movieService.findMoviesByReleaseDate(parsedDate) // Busca as séries
+                if (series.isEmpty()) { // Verifica se a lista de séries está vazia
+                    ResponseEntity.status(HttpStatus.NOT_FOUND).body(emptyList())
+                } else {
+                    ResponseEntity.ok(series) // Retorna sucesso 200 com a lista de séries
+                }
+            }
+        } catch (e: DateTimeParseException) { // Captura erro de parsing
+            ResponseEntity.badRequest().body(emptyList()) // Retorna erro 400 se a data estiver em formato inválido
+        }
     }
 
-    // Search movies by director
+    // formato esperado para id é uma string hexadecimal de 24 caracteres Ex: {60c72b2f9b1e8b5f3c1f3c9f}
+    // Search movies by id, the expected format is a hexadecimal string composed by 24 characters
     @GetMapping("/{id}")
-    fun findMovieById(@PathVariable id: String): ResponseEntity<MovieResponseDTO> {
-        val objectId = ObjectId(id)
-        val movie = movieService.findMovieById(objectId)
-
-        // If movie isn't null, it enters the let block and returns a HTTP 200 response with the object, otherwise, 404 not found
-        return movie?.let { ResponseEntity.ok(it) } ?: ResponseEntity.notFound().build()
+    fun findById(@PathVariable id: String): ResponseEntity<MovieResponseDTO> {
+        return try {
+            val objectId = ObjectId(id)
+            val movie = movieService.findMovieById(objectId)
+            if (movie != null) {
+                ResponseEntity.ok(movie)
+            } else {
+                ResponseEntity.status(HttpStatus.NOT_FOUND).body(null) // Retorna erro 404 se o filme não for encontrado
+            }
+        } catch (e: IllegalArgumentException) {
+            return ResponseEntity.badRequest().build() // Retorna erro 400 se o ID não for válido
+        }
     }
 
-    // Get all movies
     @GetMapping
-    fun getAllMovies(): ResponseEntity<List<MovieResponseDTO>> {
+    fun findAll(): ResponseEntity<List<MovieResponseDTO>> {
         val movies = movieService.findAllMovies()
         return if (movies.isEmpty()) {
-            ResponseEntity.notFound().build()
+            ResponseEntity.status(HttpStatus.NOT_FOUND).body(emptyList())
         } else {
             ResponseEntity.ok(movies)
         }

@@ -24,7 +24,7 @@ data class Movie(
     @field:NotNull(message = "É necessário informar a data de lançamento do filme!")
     var releaseDate: LocalDate,
 
-    @field:NotNull(message = "É necessário informar a duração do filme em minutos!")
+    @field:Min(value = 1, message = "A duração deve ser maior que 0!")
     var duration: Int, // Armazena a duração em minutos
 
     var rating: String? = null,
