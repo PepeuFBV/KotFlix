@@ -17,9 +17,16 @@ data class User(
     @Column(unique = true)
     var email: String,
 
+    // no mínimo 8 dígitos, um número, uma letra e um símbolo especial
     @field:Size(min = 8, message = "A Senha deve ter, no mínimo, 8 dígitos")
     @field:NotBlank(message = "Senha não pode ser vazia")
     var password: String,
+
+    @OneToOne(mappedBy = "user", cascade = [CascadeType.ALL], fetch = FetchType.LAZY)
+    var account: Account? = null,
+
+    @Column
+    var token: String? = null,
 
     @Column
     var tempCode: String? = null,
@@ -28,8 +35,8 @@ data class User(
     var codeExpiration: LocalDateTime? = null,
 
     @Column
-    var token: String = 123456.toString(),
+    var hasCofirmedEmail: Boolean? = false,
 
-    @OneToOne(mappedBy = "user", cascade = [CascadeType.ALL], fetch = FetchType.LAZY)
-    var account: Account? = null
+    @Column
+    var hasConfirmedPayment: Boolean? = false
 )

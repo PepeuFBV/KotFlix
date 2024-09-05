@@ -24,4 +24,5 @@ class MailConfig {
 
         return mailSender
     }
+
 }

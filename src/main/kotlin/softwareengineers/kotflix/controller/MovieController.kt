@@ -1,8 +1,5 @@
 package softwareengineers.kotflix.controller
 
-// importes
-//---------------------------------------------------------------------------------------------------------
-
 import org.bson.types.ObjectId
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.http.HttpStatus
@@ -13,17 +10,16 @@ import softwareengineers.kotflix.service.MovieService
 import java.time.LocalDate
 import java.time.format.DateTimeParseException
 
-//---------------------------------------------------------------------------------------------------------
-
 @RestController
 @RequestMapping("/api/movies")
 class MovieController @Autowired constructor(
     private val movieService: MovieService
 ) {
-    // Nessa classe você não encontrará tratamento de exceções com try_cath porque a classe GlobalExceptionHandler trata todas as possíveis
-    // exceções que podem ser lançadas nesse controller (IllegalArgumentException)
 
-    // Buscar filmes por título com funções regex (expressões regulares)
+    // The class GlobalExceptionHandler is responsible for handling all exceptions that can be thrown in this controller
+    // (IllegalArgumentException)
+
+    // Search movies by title with regex functions
     @GetMapping("/title/{title}")
     fun findByTitle(@PathVariable title: String): ResponseEntity<List<MovieResponseDTO>> {
         if (title.isBlank()) { // Verifica se o título é vazio
@@ -38,7 +34,23 @@ class MovieController @Autowired constructor(
         }
     }
 
-    // O formato esperado para releaseDate é "yyyy-MM-dd"
+    // Search movies by genre
+    @GetMapping("/genre")
+    fun findByGenre(@RequestParam(value = "genres") genres: List<String>): ResponseEntity<List<MovieResponseDTO>> {
+        if (genres.isEmpty()) {
+            return ResponseEntity.badRequest().body(emptyList())
+        }
+
+        val movies = movieService.findMoviesByGenre(genres)
+
+        return if (movies.isEmpty()) {
+            ResponseEntity.status(HttpStatus.NOT_FOUND).body(emptyList())
+        } else {
+            ResponseEntity.ok(movies)
+        }
+    }
+
+    // Search movies by releaseDate, the format is 'yyyy-MM-dd'
     @GetMapping("/releaseDate/{releaseDate}")
     fun findByReleaseDate(@PathVariable releaseDate: String): ResponseEntity<List<MovieResponseDTO>> {
         return try {
@@ -58,32 +70,8 @@ class MovieController @Autowired constructor(
         }
     }
 
-    @GetMapping("/genre")
-    fun findByGenre(@RequestParam(value = "genres") genres: List<String>): ResponseEntity<List<MovieResponseDTO>> {
-        if (genres.isEmpty()) {
-            return ResponseEntity.badRequest().body(emptyList())
-        }
-
-        val movies = movieService.findMoviesByGenre(genres)
-
-        return if (movies.isEmpty()) {
-            ResponseEntity.status(HttpStatus.NOT_FOUND).body(emptyList())
-        } else {
-            ResponseEntity.ok(movies)
-        }
-    }
-
-    @GetMapping
-    fun findAll(): ResponseEntity<List<MovieResponseDTO>> {
-        val movies = movieService.findAllMovies()
-        return if (movies.isEmpty()) {
-            ResponseEntity.status(HttpStatus.NOT_FOUND).body(emptyList())
-        } else {
-            ResponseEntity.ok(movies)
-        }
-    }
-
     // formato esperado para id é uma string hexadecimal de 24 caracteres Ex: {60c72b2f9b1e8b5f3c1f3c9f}
+    // Search movies by id, the expected format is a hexadecimal string composed by 24 characters
     @GetMapping("/{id}")
     fun findById(@PathVariable id: String): ResponseEntity<MovieResponseDTO> {
         return try {
@@ -96,6 +84,16 @@ class MovieController @Autowired constructor(
             }
         } catch (e: IllegalArgumentException) {
             return ResponseEntity.badRequest().build() // Retorna erro 400 se o ID não for válido
+        }
+    }
+
+    @GetMapping
+    fun findAll(): ResponseEntity<List<MovieResponseDTO>> {
+        val movies = movieService.findAllMovies()
+        return if (movies.isEmpty()) {
+            ResponseEntity.status(HttpStatus.NOT_FOUND).body(emptyList())
+        } else {
+            ResponseEntity.ok(movies)
         }
     }
 }

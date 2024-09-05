@@ -1,8 +1,5 @@
 package softwareengineers.kotflix.repository.mongo
 
-// importes
-//---------------------------------------------------------------------------------------------------------
-
 import org.bson.types.ObjectId
 import softwareengineers.kotflix.model.entity.mongo.Movie
 import org.springframework.data.mongodb.repository.MongoRepository
@@ -11,22 +8,17 @@ import org.springframework.stereotype.Repository
 import softwareengineers.kotflix.utils.Genre
 import java.time.LocalDate
 
-//---------------------------------------------------------------------------------------------------------
-
-@Repository
 interface MovieRepository : MongoRepository<Movie, ObjectId> {
 
-    // método para buscar filmes pelo título
+    // Search movies by title
     @Query("{ 'title': { \$regex: ?0, \$options: 'i' } }")
     fun findByTitleContains(title: String): List<Movie>
 
-    // métodos para buscar filmes por data de lançamento (caso precise)
+    // Method for searching movies by release date (if needed)
     fun findByReleaseDate(releaseDate: LocalDate): List<Movie>
 
-    @Query("{ 'genre': { \$in: ?0 } }") // Query para buscar filmes por gênero
+    @Query("{ 'genre': { \$in: ?0 } }") // Query to search movies by genre
     fun findByGenre(genres: List<Genre>): List<Movie>
-
-    //---------------------------------------------------------------------------------------------------------
 
     // Explicação da @Query FindByGenre:
     // { 'genre': { \$in: ?0 } }

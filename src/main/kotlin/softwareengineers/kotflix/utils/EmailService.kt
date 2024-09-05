@@ -20,5 +20,5 @@ class EmailService @Autowired constructor(private val javaMailSender: JavaMailSe
         message.setText(text)
         javaMailSender.send(message)
     }
-    
+
 }
