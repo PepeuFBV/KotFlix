@@ -238,8 +238,6 @@ class UserService @Autowired constructor(
     fun getByToken(request: UserDTO.RequestToken): UserDTO.Response {
         val user = repository.findByToken(request.token) ?: throw ResponseStatusException(HttpStatus.NOT_FOUND, "Usuário inexistente")
 
-        println("user emais: ${user.email}")
-
         val account = user.account ?: throw ResponseStatusException(HttpStatus.NOT_FOUND, "Account inexistente")
         val userId = account.user?.id ?: throw ResponseStatusException(HttpStatus.NOT_FOUND, "User ID inexistente na Account")
         val payment = account.payment ?: throw ResponseStatusException(HttpStatus.NOT_FOUND, "Payment inexistente na Account")

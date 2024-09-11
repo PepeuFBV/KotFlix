@@ -83,21 +83,16 @@ class UserController @Autowired constructor(private val service: UserService) {
         return service.get(id)
     }
 
+    // Método alternativo, mais feio, para receber um token e retornar as informações do usuário
     // Receives a token and returns the user's information
-    @GetMapping("/get_by_token")
-    fun getByToken(@RequestBody request: UserDTO.RequestToken): UserDTO.Response {
-        return service.getByToken(request)
-    }
+//    @GetMapping("/get_by_token")
+//    fun getByToken(@RequestParam token: String): UserDTO.Response {
+//        return service.getByToken(UserDTO.RequestToken(token))
+//    }
 
     @GetMapping("/get_by_token/{token}")
     fun getByToken(@PathVariable token: String): UserDTO.Response {
-        println("Token recebido no controller: $token")
-
-        val cleiton = service.getByToken(UserDTO.RequestToken(token))
-
-        println("Cleiton: $cleiton")
-
-        return cleiton
+        return service.getByToken(UserDTO.RequestToken(token))
     }
 
 

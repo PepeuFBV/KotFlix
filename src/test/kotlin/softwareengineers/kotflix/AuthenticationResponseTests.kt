@@ -94,53 +94,52 @@
 //
 //    }
 //
-////    @Test
-////    fun login() {
-////        val email = "pedrofigueiraboaviagem@gmail.com"
-////        val password = "test123!"
-////
-////
-////        // creates user in the system
-////        val userDTORegisterRequest = UserDTO.Request(email, password)
-////        try {
-////            val response = this.restTemplate.postForEntity("/user/auth/register", userDTORegisterRequest, UserDTO.TokenResponse::class.java)
-////            assertTrue { response.statusCode.is2xxSuccessful }
-////            assertTrue { response.body?.token != null && response.body?.token != "" }
-////        } catch (err: ResponseStatusException) {
-////            fail("Could not register the user")
-////        }
-////
-////
-////        // logs in the user
-////        var token = ""
-////        try {
-////            val response = this.restTemplate.postForEntity("/user/auth/login", userDTORegisterRequest, UserDTO.Token::class.java)
-////            assertTrue { response.statusCode.is2xxSuccessful }
-////            assertTrue { response.body?.token != null && response.body?.token != "" }
-////            token = response.body?.token!!
-////        } catch (err: ResponseStatusException) {
-////            fail("Could not login the user")
-////        }
-////        if (token == "") fail("Could not receive response token accordingly")
-////
-////
-////        // check if the received token is valid in the db
-////        try {
-////            val userRequest = UserDTO.RequestToken(token)
-////            val headers = HttpHeaders()
-////            headers.set("Content-Type", "application/json")
-////            val entity = HttpEntity(userRequest, headers)
-////            val response = this.restTemplate.exchange(
-////                "/user/get_by_token",
-////                HttpMethod.POST,
-////                entity,
-////                UserDTO.Response::class.java
-////            )
-////            assertTrue { response.statusCode.is2xxSuccessful }
-////            assertTrue { response.body?.email == email }
-////        } catch (err: ResponseStatusException) {
-////            fail("Could not retrieve user data by token")
-////        }
-////
-////    }
+//    @Test
+//    fun login() {
+//        val email = "pedrofigueiraboaviagem@gmail.com"
+//        val password = "test123!"
+//
+//
+//        // creates user in the system
+//        val userDTORegisterRequest = UserDTO.Request(email, password)
+//        try {
+//            val response = this.restTemplate.postForEntity("/user/auth/register", userDTORegisterRequest, UserDTO.TokenResponse::class.java)
+//            assertTrue { response.statusCode.is2xxSuccessful }
+//            assertTrue { response.body?.token != null && response.body?.token != "" }
+//        } catch (err: ResponseStatusException) {
+//            fail("Could not register the user")
+//        }
+//
+//
+//        // logs in the user
+//        var token = ""
+//        try {
+//            val response = this.restTemplate.postForEntity("/user/auth/login", userDTORegisterRequest, UserDTO.Token::class.java)
+//            assertTrue { response.statusCode.is2xxSuccessful }
+//            assertTrue { response.body?.token != null && response.body?.token != "" }
+//            token = response.body?.token!!
+//        } catch (err: ResponseStatusException) {
+//            fail("Could not login the user")
+//        }
+//        if (token == "") fail("Could not receive response token accordingly")
+//
+//
+//        // check if the received token is valid in the db
+//        try {
+//            val userRequest = UserDTO.RequestToken(token)
+//            val headers = HttpHeaders()
+//            headers.set("Content-Type", "application/json")
+//            val entity = HttpEntity(userRequest, headers)
+//            val response = this.restTemplate.exchange(
+//                "/user/get_by_token",
+//                HttpMethod.GET,
+//                entity,
+//                UserDTO.Response::class.java
+//            )
+//            assertTrue { response.statusCode.is2xxSuccessful }
+//            assertTrue { response.body?.email == email }
+//        } catch (err: ResponseStatusException) {
+//            fail("Could not retrieve user data by token")
+//        }
+//    }
 //}

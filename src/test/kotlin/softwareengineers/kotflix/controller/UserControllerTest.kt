@@ -42,7 +42,7 @@ class UserControllerIntegrationTests {
         assertTrue { registerResponse.statusCode.is2xxSuccessful }
         assertTrue { registerResponse.body?.token != null && registerResponse.body?.token != "" }
 
-        println("Token recebido no teste: ${registerResponse.body}")
+        println("Token recebido na criação do user no teste de login: ${registerResponse.body}")
 
         // Step 2: Log in the user
         val loginRequest = UserDTO.Request(email, password)
