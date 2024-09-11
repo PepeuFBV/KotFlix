@@ -89,6 +89,18 @@ class UserController @Autowired constructor(private val service: UserService) {
         return service.getByToken(request)
     }
 
+    @GetMapping("/get_by_token/{token}")
+    fun getByToken(@PathVariable token: String): UserDTO.Response {
+        println("Token recebido no controller: $token")
+
+        val cleiton = service.getByToken(UserDTO.RequestToken(token))
+
+        println("Cleiton: $cleiton")
+
+        return cleiton
+    }
+
+
     // todo: remove this endpoint
     @GetMapping("/all")
     fun getAll(): List<UserDTO.DebugResponse> {

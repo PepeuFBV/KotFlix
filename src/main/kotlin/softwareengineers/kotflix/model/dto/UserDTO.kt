@@ -40,7 +40,7 @@ class UserDTO {
     )
 
     data class RequestToken (
-        val token: String
+        @JsonProperty("token") val token: String
     )
 
     data class RequestChangePassword (
@@ -64,8 +64,8 @@ class UserDTO {
 
     data class Response (
         @JsonProperty("id") val id: Long,
-        @JsonProperty("email") var email: String,
-        @JsonProperty("account") val account: AccountDTO.Response
+        @JsonProperty("email") var email: String?,
+        @JsonProperty("account") val account: AccountDTO.Response?
     )
 
     data class ResponseCode (

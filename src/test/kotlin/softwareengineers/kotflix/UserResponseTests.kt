@@ -39,7 +39,4 @@ class UserResponseTests {
         assertTrue { response.body?.token != null && response.body?.token != "" }
         assertTrue { getUserByEmail(user.email) }
     }
-
-
-
 }
