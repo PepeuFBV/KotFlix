@@ -21,7 +21,7 @@ class UserControllerIntegrationTests {
     lateinit var restTemplate: TestRestTemplate
 
     @Test
-    fun `must return a token response when the registration is successful`() {
+    fun registerUser() {
 
         // 1 Step: Register a new user
         val registerRequest = UserDTO.Request("newuser1@example.com", "test123!")
@@ -32,7 +32,7 @@ class UserControllerIntegrationTests {
     }
 
     @Test
-    fun `must return a token response and return the user data when the login is successful`() {
+    fun loginUser() {
         val email = "newuser2@example.com"
         val password = "test123!"
 
@@ -62,4 +62,5 @@ class UserControllerIntegrationTests {
         assertTrue { validation.statusCode.is2xxSuccessful }
         assertTrue { validation.body?.email == email }
     }
+
 }
