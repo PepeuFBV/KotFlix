@@ -14,8 +14,8 @@ class MailConfig {
         mailSender.host = "smtp.gmail.com"
         mailSender.port = 587
 
-        mailSender.username = "afonsosd016@gmail.com"
-        mailSender.password = "ajtl hixn yczz lsyj"
+        mailSender.username = "noreply.kotflix@gmail.com"
+        mailSender.password = "cbdf bury ktue gedt"
 
         val props = mailSender.javaMailProperties
         props["mail.transport.protocol"] = "smtp"
