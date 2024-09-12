@@ -8,6 +8,7 @@ import org.springframework.test.context.ActiveProfiles
 import org.springframework.web.server.ResponseStatusException
 import softwareengineers.kotflix.model.dto.UserDTO
 import kotlin.test.assertTrue
+import kotlin.test.fail
 
 @ActiveProfiles("test")
 @SpringBootTest(
@@ -39,4 +40,27 @@ class UserResponseTests {
         assertTrue { response.body?.token != null && response.body?.token != "" }
         assertTrue { getUserByEmail(user.email) }
     }
+//
+//    @Test
+//    fun deleteUser() { // Receives a UserDTO.Request (email, password)
+//
+//        // creating a user to be later removed
+//        val user = UserDTO.Request("test2@gmail.com", password = "test123!")
+//
+//        val response = this.restTemplate.postForEntity("/user/auth/register", user, UserDTO.TokenResponse::class.java)
+//        assertTrue { response.statusCode.is2xxSuccessful }
+//        assertTrue { response.body?.token != null && response.body?.token != "" }
+//        assertTrue { getUserByEmail(user.email) }
+//
+//        // removing the user
+//        val userResponse = this.restTemplate.getForEntity("/user/get_by_email/${user.email}", UserDTO.Response::class.java)
+//        val id = userResponse.body?.id ?: fail("User not found")
+//
+//        this.restTemplate.delete("/user/delete/$id")
+//
+//        // Verify the user is deleted
+//        val userExists = getUserByEmail(user.email)
+//        assertTrue { !userExists }
+//    }
+
 }
