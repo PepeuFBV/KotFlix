@@ -21,7 +21,7 @@ class UserControllerIntegrationTests {
     lateinit var restTemplate: TestRestTemplate
 
     @Test
-    fun `o registro deve retornar uma resposta de token quando o registro for bem-sucedido`() {
+    fun `must return a token response when the registration is successful`() {
 
         // 1 Step: Register a new user
         val registerRequest = UserDTO.Request("newuser1@example.com", "test123!")
@@ -32,7 +32,7 @@ class UserControllerIntegrationTests {
     }
 
     @Test
-    fun `o login deve retornar o token e validar os dados do usuário`() {
+    fun `must return a token response and return the user data when the login is successful`() {
         val email = "newuser2@example.com"
         val password = "test123!"
 
@@ -42,7 +42,7 @@ class UserControllerIntegrationTests {
         assertTrue { registerResponse.statusCode.is2xxSuccessful }
         assertTrue { registerResponse.body?.token != null && registerResponse.body?.token != "" }
 
-        println("Token recebido na criação do user no teste de login: ${registerResponse.body}")
+        println("Received token in the user's creation in the login test: ${registerResponse.body}")
 
         // Step 2: Log in the user
         val loginRequest = UserDTO.Request(email, password)
@@ -50,14 +50,14 @@ class UserControllerIntegrationTests {
         assertTrue { loginResponse.statusCode.is2xxSuccessful }
         val token = loginResponse.body?.token ?: fail("Could not receive response token")
 
-        println("Corpo do login resquest: ${loginResponse.body}")
+        println("Login request body: ${loginResponse.body}")
 
         // Step 3: Check if the received token is valid in the DB
         val userRequest = UserDTO.RequestToken(token)
         println("userRequest: $userRequest")
         val validation = restTemplate.getForEntity("/user/get_by_token/$token", UserDTO.Response::class.java)
 
-        println("Corpo do validation: ${validation.body}")
+        println("Validation body: ${validation.body}")
 
         assertTrue { validation.statusCode.is2xxSuccessful }
         assertTrue { validation.body?.email == email }

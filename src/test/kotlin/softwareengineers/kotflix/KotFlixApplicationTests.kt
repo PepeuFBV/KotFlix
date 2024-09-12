@@ -17,6 +17,4 @@ class KotFlixApplicationTests() {
 
 	@Autowired lateinit var restTemplate: TestRestTemplate
 
-
-
 }

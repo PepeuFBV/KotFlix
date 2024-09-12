@@ -83,7 +83,7 @@ class UserController @Autowired constructor(private val service: UserService) {
         return service.get(id)
     }
 
-    // Método alternativo, mais feio, para receber um token e retornar as informações do usuário
+    // Alternative method
     // Receives a token and returns the user's information
 //    @GetMapping("/get_by_token")
 //    fun getByToken(@RequestParam token: String): UserDTO.Response {
