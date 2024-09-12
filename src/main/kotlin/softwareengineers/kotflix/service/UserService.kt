@@ -236,25 +236,30 @@ class UserService @Autowired constructor(
     }
 
     fun getByToken(request: UserDTO.RequestToken): UserDTO.Response {
-        var user = repository.findByToken(request.token) ?: throw ResponseStatusException(HttpStatus.NOT_FOUND, "Usuário inexistente")
-        return UserDTO.Response (
+        val user = repository.findByToken(request.token) ?: throw ResponseStatusException(HttpStatus.NOT_FOUND, "Usuário inexistente")
+
+        val account = user.account ?: throw ResponseStatusException(HttpStatus.NOT_FOUND, "Account inexistente")
+        val userId = account.user?.id ?: throw ResponseStatusException(HttpStatus.NOT_FOUND, "User ID inexistente na Account")
+        val payment = account.payment ?: throw ResponseStatusException(HttpStatus.NOT_FOUND, "Payment inexistente na Account")
+
+        val profiles = account.profiles?.map { profile ->
+            ProfileDTO.Response(
+                profile.id!!,
+                profile.name,
+                profile.image,
+                profile.isChildProfile
+            )
+        } ?: emptyList()
+
+        return UserDTO.Response(
             user.id!!,
             user.email,
-            user.account!!.let {
-                AccountDTO.Response(
-                    it.user.id!!,
-                    it.creationDate,
-                    it.payment!!,
-                    it.profiles.map { profile ->
-                        ProfileDTO.Response(
-                            profile.id!!,
-                            profile.name,
-                            profile.image,
-                            profile.isChildProfile
-                        )
-                    }
-                )
-            }
+            AccountDTO.Response(
+                userId,
+                account.creationDate,
+                payment,
+                profiles
+            )
         )
     }
 
@@ -285,6 +290,33 @@ class UserService @Autowired constructor(
                 )
             )
         }
+    }
+
+    fun getDataByToken(user: UserDTO.RequestToken): UserDTO.DebugResponse {
+        val usr = repository.findByToken(user.token) ?: throw ResponseStatusException(HttpStatus.NOT_FOUND, "Usuário inexistente")
+        return UserDTO.DebugResponse(
+            usr.id!!,
+            usr.email,
+            usr.password,
+            usr.token!!,
+            usr.tempCode!!,
+            usr.codeExpiration?.format(DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm:ss"))!!,
+            usr.hasCofirmedEmail!!,
+            usr.hasConfirmedPayment!!,
+            AccountDTO.Response(
+                usr.account!!.user.id!!,
+                usr.account!!.creationDate,
+                usr.account!!.payment!!,
+                usr.account!!.profiles.map { profile ->
+                    ProfileDTO.Response(
+                        profile.id!!,
+                        profile.name,
+                        profile.image,
+                        profile.isChildProfile
+                    )
+                }
+            )
+        )
     }
 
     fun delete(id: Long) {

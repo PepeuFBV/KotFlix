@@ -83,11 +83,18 @@ class UserController @Autowired constructor(private val service: UserService) {
         return service.get(id)
     }
 
+    // Alternative method
     // Receives a token and returns the user's information
-    @GetMapping("/get_by_token")
-    fun getByToken(@RequestBody request: UserDTO.RequestToken): UserDTO.Response {
-        return service.getByToken(request)
+//    @GetMapping("/get_by_token")
+//    fun getByToken(@RequestParam token: String): UserDTO.Response {
+//        return service.getByToken(UserDTO.RequestToken(token))
+//    }
+
+    @GetMapping("/get_by_token/{token}")
+    fun getByToken(@PathVariable token: String): UserDTO.Response {
+        return service.getByToken(UserDTO.RequestToken(token))
     }
+
 
     // todo: remove this endpoint
     @GetMapping("/all")
@@ -105,6 +112,13 @@ class UserController @Autowired constructor(private val service: UserService) {
     @PutMapping("/{id}")
     fun update(@PathVariable id: Long, @RequestBody usuario: UserDTO.Request): UserDTO.Response {
         return service.update(id, usuario)
+    }
+
+    // todo: remove this endpoint
+    @PostMapping("/get_user_data_by_token")
+    @ResponseStatus(HttpStatus.OK)
+    fun getDataByToken(@RequestBody request: UserDTO.RequestToken): UserDTO.DebugResponse {
+        return service.getDataByToken(request)
     }
 
 }
