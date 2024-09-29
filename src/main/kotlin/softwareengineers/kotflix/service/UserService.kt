@@ -73,7 +73,8 @@ class UserService @Autowired constructor(
                 profile.id!!,
                 profile.name,
                 profile.image,
-                profile.isChildProfile
+                profile.isChildProfile,
+                profile.logged
             )
         }
 
@@ -220,7 +221,8 @@ class UserService @Autowired constructor(
                 profile.id!!,
                 profile.name,
                 profile.image,
-                profile.isChildProfile
+                profile.isChildProfile,
+                profile.logged
             )
         }
         return UserDTO.Response(
@@ -247,7 +249,8 @@ class UserService @Autowired constructor(
                 profile.id!!,
                 profile.name,
                 profile.image,
-                profile.isChildProfile
+                profile.isChildProfile,
+                profile.logged
             )
         } ?: emptyList()
 
@@ -284,7 +287,8 @@ class UserService @Autowired constructor(
                             profile.id!!,
                             profile.name,
                             profile.image,
-                            profile.isChildProfile
+                            profile.isChildProfile,
+                            profile.logged
                         )
                     }
                 )
@@ -312,7 +316,8 @@ class UserService @Autowired constructor(
                         profile.id!!,
                         profile.name,
                         profile.image,
-                        profile.isChildProfile
+                        profile.isChildProfile,
+                        profile.logged
                     )
                 }
             )
@@ -339,7 +344,8 @@ class UserService @Autowired constructor(
                 profile.id!!,
                 profile.name,
                 profile.image,
-                profile.isChildProfile
+                profile.isChildProfile,
+                profile.logged
             )
         }
         return UserDTO.Response(

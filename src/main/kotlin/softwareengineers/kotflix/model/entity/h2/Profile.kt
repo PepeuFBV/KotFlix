@@ -3,6 +3,10 @@ package softwareengineers.kotflix.model.entity.h2
 import jakarta.persistence.*
 import jakarta.validation.constraints.NotBlank
 
+// Profile refere-se a um perfil de uma conta
+// Contém informações como nome, imagem, se é um perfil de criança e pertence a uma conta
+// Então, uma conta possuí vários perfis
+
 @Entity(name = "profile")
 data class Profile(
     @Id
@@ -18,5 +22,7 @@ data class Profile(
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "account_id", referencedColumnName = "id")
-    var account: Account
+    var account: Account,
+
+    var logged: Boolean = false
 )

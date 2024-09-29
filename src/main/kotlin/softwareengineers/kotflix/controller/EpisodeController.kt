@@ -66,7 +66,7 @@ class EpisodeController @Autowired constructor(
         return try {
             val episodes = episodeService.findAllEpisodes(objectId)
             ResponseEntity.ok(episodes)
-        } catch (e: IllegalArgumentException) { // If can't find episodes
+        } catch (e: IllegalArgumentException) { // can't find episodes
             ResponseEntity.status(HttpStatus.NOT_FOUND).body(emptyList())
         }
     }
