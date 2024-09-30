@@ -131,7 +131,8 @@ class UserService @Autowired constructor(
     fun getSettingsByToken(request: UserDTO.RequestSettings): UserDTO.SettingsResponse {
         val user = repository.findByToken(request.token) ?: throw ResponseStatusException(HttpStatus.NOT_FOUND, "Usuário inexistente")
         val account = user.account ?: throw ResponseStatusException(HttpStatus.NOT_FOUND, "Account inexistente")
-        val profiles = account.profiles.map { profile ->
+        val profile = account.profiles.find { it.id == request.profileId } ?: throw ResponseStatusException(HttpStatus.NOT_FOUND, "Perfil inexistente")
+        val profiles = account.profiles.filter { it.id != request.profileId }.map { profile ->
             UserDTO.ProfileFullResponse(
                 profile.id!!,
                 profile.name,
@@ -139,7 +140,6 @@ class UserService @Autowired constructor(
                 profile.isChildProfile,
             )
         }
-        val profile = account.profiles.find { it.id == request.profileId } ?: throw ResponseStatusException(HttpStatus.NOT_FOUND, "Perfil inexistente")
         return UserDTO.SettingsResponse(
             user.hasConfirmedPayment!!,
             UserDTO.ProfileFullResponse(
