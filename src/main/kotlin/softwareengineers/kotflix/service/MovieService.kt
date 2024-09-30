@@ -137,4 +137,9 @@ class MovieService @Autowired constructor(
         }
     }
 
+    // todo: remove debug method
+    fun deleteAllMovies() {
+        repository.deleteAll()
+    }
+
 }

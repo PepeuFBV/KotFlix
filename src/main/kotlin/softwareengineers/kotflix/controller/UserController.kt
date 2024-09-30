@@ -27,6 +27,18 @@ class UserController @Autowired constructor(private val service: UserService) {
         return service.getAllProfiles(request)
     }
 
+    @PostMapping("/get_profile")
+    @ResponseStatus(HttpStatus.OK)
+    fun getProfile(@Valid @RequestBody request: UserDTO.RequestProfile): UserDTO.ProfileFullResponse {
+        return service.getProfile(request)
+    }
+
+    @PostMapping("/get_settings_by_token")
+    @ResponseStatus(HttpStatus.OK)
+    fun getSettingsByToken(@Valid @RequestBody request: UserDTO.RequestSettings): UserDTO.SettingsResponse {
+        return service.getSettingsByToken(request)
+    }
+
     // Receives an email, checks if the user exists in the database and returns status
     @PostMapping("/auth/user_exists")
     @ResponseStatus(HttpStatus.OK)

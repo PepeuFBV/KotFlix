@@ -6,7 +6,7 @@ data class MovieResponseDTO(
     val id: String,             // Aqui pode ser um ObjectId
     val title: String,
     val description: String,
-    val genre: List<String>,    // Mapeou os objetos Enuns para strings, facilitar a vida do coleguinha do front
+    val genre: List<String>,
     val releaseDate: String,    // Convertendo a data que estava como LocalData para string facilitando a vida do animador de botão
     val duration: Int,          // O tempo eu vou enviar em minutos
     val rating: String?,

@@ -115,4 +115,11 @@ class MovieController @Autowired constructor(
         return ResponseEntity.ok().build()
     }
 
+    // debug method to delete all movies from the database
+    @DeleteMapping("/delete_all")
+    fun deleteAll(): ResponseEntity<Void> {
+        movieService.deleteAllMovies()
+        return ResponseEntity.ok().build()
+    }
+
 }

@@ -116,6 +116,42 @@ class UserService @Autowired constructor(
         return profiles
     }
 
+    fun getProfile(user: UserDTO.RequestProfile): UserDTO.ProfileFullResponse {
+        val usr = repository.findByToken(user.token) ?: throw ResponseStatusException(HttpStatus.NOT_FOUND, "Usuário inexistente")
+        val account = usr.account ?: throw ResponseStatusException(HttpStatus.NOT_FOUND, "Account inexistente") // should never trigger
+        val profile = account.profiles.find { it.id == user.profileId } ?: throw ResponseStatusException(HttpStatus.NOT_FOUND, "Perfil inexistente")
+        return UserDTO.ProfileFullResponse(
+            profile.id!!,
+            profile.name,
+            profile.image,
+            profile.isChildProfile,
+        )
+    }
+
+    fun getSettingsByToken(request: UserDTO.RequestSettings): UserDTO.SettingsResponse {
+        val user = repository.findByToken(request.token) ?: throw ResponseStatusException(HttpStatus.NOT_FOUND, "Usuário inexistente")
+        val account = user.account ?: throw ResponseStatusException(HttpStatus.NOT_FOUND, "Account inexistente")
+        val profiles = account.profiles.map { profile ->
+            UserDTO.ProfileFullResponse(
+                profile.id!!,
+                profile.name,
+                profile.image,
+                profile.isChildProfile,
+            )
+        }
+        val profile = account.profiles.find { it.id == request.profileId } ?: throw ResponseStatusException(HttpStatus.NOT_FOUND, "Perfil inexistente")
+        return UserDTO.SettingsResponse(
+            user.hasConfirmedPayment!!,
+            UserDTO.ProfileFullResponse(
+                profile.id!!,
+                profile.name,
+                profile.image,
+                profile.isChildProfile
+            ),
+            profiles
+        )
+    }
+
     fun sendEmailCode(user: UserDTO.RequestToken): ResponseStatusException {
         val usr = repository.findByToken(user.token) ?: throw ResponseStatusException(HttpStatus.NOT_FOUND, "Usuário inexistente")
 
