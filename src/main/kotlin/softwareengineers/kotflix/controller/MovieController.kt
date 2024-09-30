@@ -10,6 +10,7 @@ import softwareengineers.kotflix.service.MovieService
 import java.time.LocalDate
 import java.time.format.DateTimeParseException
 
+@CrossOrigin(origins=["*"])
 @RestController
 @RequestMapping("/api/movies")
 class MovieController @Autowired constructor(

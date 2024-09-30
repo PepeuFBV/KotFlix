@@ -10,6 +10,7 @@ import org.springframework.http.HttpStatus
 import java.time.LocalDate
 import java.time.format.DateTimeParseException
 
+@CrossOrigin(origins=["*"])
 @RestController
 @RequestMapping("/api/series")
 class SerieController @Autowired constructor(

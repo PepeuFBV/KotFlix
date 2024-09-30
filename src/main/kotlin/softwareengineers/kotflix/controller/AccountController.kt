@@ -10,6 +10,7 @@ import org.springframework.beans.factory.annotation.Autowired
 import java.lang.IllegalArgumentException
 import java.util.NoSuchElementException
 
+@CrossOrigin(origins=["*"])
 @RestController
 @RequestMapping("/api/accounts")
 class AccountController @Autowired constructor(
