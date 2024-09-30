@@ -10,6 +10,7 @@ import org.springframework.beans.factory.annotation.Autowired
 import java.lang.IllegalArgumentException
 import java.util.NoSuchElementException
 
+@CrossOrigin(origins=["*"])
 @RestController
 @RequestMapping("/api/profiles")
 class ProfileController @Autowired constructor(
@@ -24,6 +25,16 @@ class ProfileController @Autowired constructor(
             ResponseEntity.status(HttpStatus.CREATED).body(profileResponse)
         } catch (e: IllegalArgumentException) {
             ResponseEntity.badRequest().body(null) // Retorna erro 400 se houver problemas com o request
+        }
+    }
+
+    @PostMapping("/register_by_token")
+    fun createProfileByToken(@Valid @RequestBody request: ProfileDTO.RequestByToken) : ResponseEntity<Void> {
+        return try {
+            profileService.saveProfileByToken(request)
+            ResponseEntity.status(HttpStatus.CREATED).build() // Retorna 201 Created após a criação
+        } catch (e: IllegalArgumentException) {
+            ResponseEntity.badRequest().build() // Retorna erro 400 se houver problemas com o request
         }
     }
 
@@ -61,7 +72,6 @@ class ProfileController @Autowired constructor(
         }
     }
 
-    // Deleta um perfil por ID
     @DeleteMapping("/{id}")
     fun deleteProfile(@PathVariable id: Long): ResponseEntity<Void> {
         return try {

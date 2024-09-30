@@ -16,6 +16,15 @@ class ProfileDTO {
         @JsonProperty("isChildProfile") val isChildProfile: Boolean
     )
 
+    data class RequestByToken(
+        @field:NotBlank(message = "O token é obrigatório")
+        @JsonProperty("token") val token: String,
+        @field:NotBlank(message = "O nome é obrigatório")
+        @JsonProperty("name") val name: String,
+        @JsonProperty("image") val image: String,
+        @JsonProperty("isChildProfile") val isChildProfile: Boolean
+    )
+
     data class Response (
         @JsonProperty("id") val id: Long,
         @JsonProperty("name") val name: String,
@@ -23,4 +32,5 @@ class ProfileDTO {
         @JsonProperty("isChildProfile") val isChildProfile: Boolean,
         @JsonProperty("logged") val logged: Boolean
     )
+
 }

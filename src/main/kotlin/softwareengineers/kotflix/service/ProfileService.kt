@@ -8,13 +8,14 @@ import softwareengineers.kotflix.model.dto.ProfileDTO
 import softwareengineers.kotflix.model.entity.h2.Profile
 import softwareengineers.kotflix.repository.h2.AccountRepository
 import softwareengineers.kotflix.repository.h2.ProfileRepository
+import softwareengineers.kotflix.repository.h2.UserRepository
 
 @Service
 class ProfileService @Autowired constructor(
     private val profileRepository: ProfileRepository,
-    private val accountRepository: AccountRepository
+    private val accountRepository: AccountRepository,
+    private val userRepository: UserRepository
 ) {
-    //---------------------------------------------------------------------------------------------------------
 
     // Cria um novo perfil a partir de ProfileDTO.Request
     fun saveProfile(request: ProfileDTO.Request): ProfileDTO.Response {
@@ -34,7 +35,22 @@ class ProfileService @Autowired constructor(
         return toProfileResponseDTO(savedProfile)
     }
 
-    //---------------------------------------------------------------------------------------------------------
+    fun saveProfileByToken(request: ProfileDTO.RequestByToken): ProfileDTO.Response {
+        val usr = userRepository.findByToken(request.token)
+            ?: throw NoSuchElementException("Conta não encontrada para o token: ${request.token}")
+        val account = usr.account ?: throw NoSuchElementException("Conta não encontrada para o token: ${request.token}") // should never happen
+
+        val profile = Profile(
+            name = request.name,
+            image = request.image,
+            isChildProfile = request.isChildProfile,
+            account = account
+        )
+
+        val savedProfile = profileRepository.save(profile)
+
+        return toProfileResponseDTO(savedProfile)
+    }
 
     // Método para trocar o valor de isLogged de um perfil
     // Esse id é o id do perfil.
@@ -49,8 +65,6 @@ class ProfileService @Autowired constructor(
         }
     }
 
-    //---------------------------------------------------------------------------------------------------------
-
     // Método para encontrar um perfil logado de uma conta
     fun findLoggedProfile(accountId: Long): ProfileDTO.Response {
         // Busca um perfil logado de uma conta
@@ -60,8 +74,6 @@ class ProfileService @Autowired constructor(
         // Converte o perfil para um DTO de resposta e retorna
         return toProfileResponseDTO(profile)
     }
-
-    //---------------------------------------------------------------------------------------------------------
 
     // Atualiza um perfil existente a partir de ProfileDTO.Request
     fun updateProfile(id: Long, request: ProfileDTO.Request): ProfileDTO.Response {
@@ -88,20 +100,14 @@ class ProfileService @Autowired constructor(
         return toProfileResponseDTO(updatedProfile)
     }
 
-    //---------------------------------------------------------------------------------------------------------
-
-    // Deleta um perfil existente por ID
     fun deleteProfileById(id: Long) {
-        // Verifica se o perfil com o ID fornecido existe
+
         if (!profileRepository.existsById(id)) {
             throw NoSuchElementException("Perfil com ID $id não encontrado.")
         }
 
-        // Deleta o perfil
         profileRepository.deleteById(id)
     }
-
-    //---------------------------------------------------------------------------------------------------------
 
     // Obtém todos os perfis de uma conta
     fun findProfilesByAccountId(accountId: Long): List<ProfileDTO.Response> {
@@ -117,8 +123,6 @@ class ProfileService @Autowired constructor(
         return profiles.map { toProfileResponseDTO(it) }
     }
 
-    //---------------------------------------------------------------------------------------------------------
-
     // Obtém um perfil por ID
     fun findProfileById(id: Long): ProfileDTO.Response {
         val profile = profileRepository.findById(id).orElseThrow {
@@ -126,8 +130,6 @@ class ProfileService @Autowired constructor(
         }
         return toProfileResponseDTO(profile)
     }
-
-    //---------------------------------------------------------------------------------------------------------
 
     fun toProfileEntity(request: ProfileDTO.Request): Profile {
         val account = accountRepository.findById(request.accountId)
@@ -141,8 +143,6 @@ class ProfileService @Autowired constructor(
         )
     }
 
-    //---------------------------------------------------------------------------------------------------------
-
     // Valida o request do perfil enviado pelo usuário manualmente
     private fun validateProfileRequest(request: ProfileDTO.Request) {
         requireNotNull(request.accountId) { "A conta associada ao perfil não pode ser nula." }
@@ -150,16 +150,12 @@ class ProfileService @Autowired constructor(
         require(request.image.isNotBlank()) { "A imagem do perfil não pode estar em branco." }
     }
 
-    //---------------------------------------------------------------------------------------------------------
-
     // Validação manual do perfil
     private fun validateProfile(profile: Profile) {
         require(profile.name.isNotBlank()) { "O nome do perfil não pode estar em branco." }
         require(profile.image.isNotBlank()) { "A imagem do perfil não pode estar em branco." }
         requireNotNull(profile.account) { "A conta associada ao perfil não pode ser nula." }
     }
-
-    //---------------------------------------------------------------------------------------------------------
 
     // Converte a entidade Profile para ProfileDTO.Response
     private fun toProfileResponseDTO(profile: Profile): ProfileDTO.Response {
@@ -171,4 +167,5 @@ class ProfileService @Autowired constructor(
             logged = profile.logged
         )
     }
+
 }
