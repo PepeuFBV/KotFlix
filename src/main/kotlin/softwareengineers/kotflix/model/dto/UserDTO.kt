@@ -68,6 +68,12 @@ class UserDTO {
         @JsonProperty("account") val account: AccountDTO.Response?
     )
 
+    data class ProfileResponse (
+        @JsonProperty("id") val id: Long,
+        @JsonProperty("name") val name: String,
+        @JsonProperty("image") val image: String
+    )
+
     data class ResponseCode (
         @JsonProperty("sentToEmail") val sentToEmail: Int
     )

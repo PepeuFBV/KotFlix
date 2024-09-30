@@ -103,6 +103,19 @@ class UserService @Autowired constructor(
         )
     }
 
+    fun getAllProfiles(user: UserDTO.RequestToken): List<UserDTO.ProfileResponse> {
+        val usr = repository.findByToken(user.token) ?: throw ResponseStatusException(HttpStatus.NOT_FOUND, "Usuário inexistente")
+        val account = usr.account ?: throw ResponseStatusException(HttpStatus.NOT_FOUND, "Account inexistente") // should never trigger
+        val profiles = account.profiles.map { profile ->
+            UserDTO.ProfileResponse(
+                profile.id!!,
+                profile.name,
+                profile.image
+            )
+        }
+        return profiles
+    }
+
     fun sendEmailCode(user: UserDTO.RequestToken): ResponseStatusException {
         val usr = repository.findByToken(user.token) ?: throw ResponseStatusException(HttpStatus.NOT_FOUND, "Usuário inexistente")
 
