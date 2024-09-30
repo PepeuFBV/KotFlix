@@ -21,7 +21,7 @@ class UserController @Autowired constructor(private val service: UserService) {
         return service.login(request)
     }
 
-    @GetMapping("/get_all_profiles")
+    @PostMapping("/get_all_profiles")
     @ResponseStatus(HttpStatus.OK)
     fun getAllProfiles(@Valid @RequestBody request: UserDTO.RequestToken): List<UserDTO.ProfileResponse> {
         return service.getAllProfiles(request)
