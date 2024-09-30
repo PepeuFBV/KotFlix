@@ -12,7 +12,7 @@ import java.time.format.DateTimeParseException
 
 @CrossOrigin(origins=["*"])
 @RestController
-@RequestMapping("/api/movies")
+@RequestMapping("/movies")
 class MovieController @Autowired constructor(
     private val movieService: MovieService
 ) {
@@ -88,7 +88,6 @@ class MovieController @Autowired constructor(
         }
     }
 
-    // Search all movies
     @GetMapping
     fun findAll(): ResponseEntity<List<MovieResponseDTO>> {
         val movies = movieService.findAllMovies()
@@ -98,4 +97,22 @@ class MovieController @Autowired constructor(
             ResponseEntity.ok(movies)
         }
     }
+
+    @GetMapping("/random")
+    fun getRandom(): ResponseEntity<MovieResponseDTO> {
+        val movie = movieService.getRandomMovie()
+        return ResponseEntity.ok(movie)
+    }
+
+    // debug method to save a list of movies sent by the user
+    @PostMapping("/save_all")
+    fun saveAll(@RequestBody movies: List<MovieResponseDTO>): ResponseEntity<Void> {
+        try {
+            movieService.saveAllMovies(movies)
+        } catch (e: IllegalArgumentException) {
+            return ResponseEntity.badRequest().build()
+        }
+        return ResponseEntity.ok().build()
+    }
+
 }

@@ -7,6 +7,7 @@ import softwareengineers.kotflix.repository.mongo.MovieRepository
 import softwareengineers.kotflix.utils.Genre
 import java.time.LocalDate
 import org.bson.types.ObjectId
+import org.springframework.http.ResponseEntity
 import softwareengineers.kotflix.model.dto.MovieResponseDTO
 
 @Service
@@ -106,6 +107,34 @@ class MovieService @Autowired constructor(
             videoUrl = movie.videoUrl ?: "",
             imageUrl = movie.imageUrl ?: ""
         )
+    }
+
+    fun getRandomMovie(): MovieResponseDTO {
+        val movies = repository.findAll()
+        val randomIndex = (0 until movies.size).random()
+        return toMovieResponseDTO(movies[randomIndex])
+    }
+
+    // todo: fix this method (no error handling)
+    fun saveAllMovies(movies: List<MovieResponseDTO>) {
+        movies.forEach { movie ->
+            val movieEntity = Movie(
+                title = movie.title,
+                description = movie.description,
+                genre = movie.genre.mapNotNull { genreString ->
+                    Genre.entries.find { it.name == genreString }
+                },
+                releaseDate = LocalDate.parse(movie.releaseDate),
+                duration = movie.duration,
+                rating = movie.rating,
+                director = movie.director,
+                actors = movie.actors,
+                posterUrl = movie.posterUrl,
+                videoUrl = movie.videoUrl,
+                imageUrl = movie.imageUrl
+            )
+            repository.save(movieEntity)
+        }
     }
 
 }
