@@ -132,12 +132,12 @@ class UserService @Autowired constructor(
         val user = repository.findByToken(request.token) ?: throw ResponseStatusException(HttpStatus.NOT_FOUND, "Usuário inexistente")
         val account = user.account ?: throw ResponseStatusException(HttpStatus.NOT_FOUND, "Account inexistente")
         val profile = account.profiles.find { it.id == request.profileId } ?: throw ResponseStatusException(HttpStatus.NOT_FOUND, "Perfil inexistente")
-        val profiles = account.profiles.filter { it.id != request.profileId }.map { profile ->
+        val profiles = account.profiles.filter { it.id != request.profileId }.map { currentProfile ->
             UserDTO.ProfileFullResponse(
-                profile.id!!,
-                profile.name,
-                profile.image,
-                profile.isChildProfile,
+                currentProfile.id!!,
+                currentProfile.name,
+                currentProfile.image,
+                currentProfile.isChildProfile,
             )
         }
         return UserDTO.SettingsResponse(
