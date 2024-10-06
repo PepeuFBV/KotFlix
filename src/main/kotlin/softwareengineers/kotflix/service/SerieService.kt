@@ -109,7 +109,7 @@ class SerieService @Autowired constructor(
     }
 
     // Método que retorna as 20 series com os maiores scores
-    fun findTop20SeriesByScore(number : Int, token: UserDTO.RequestToken): List<SerieResponseDTO> {
+    fun findTopSeriesByScore(number : Int, token: UserDTO.RequestToken): List<SerieResponseDTO> {
         // Verifies if the logged user is a child profile
         val isChildren = userService.isChildProfileLogged(token)
 

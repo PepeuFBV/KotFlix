@@ -97,9 +97,9 @@ class SerieController @Autowired constructor(
 
     // Método que busca as séries mais bem avaliadas
     @GetMapping("/topSeries/{number}/{token}")
-    fun findTopRatedSeries(@PathVariable number: Int,
+    fun findTopSeriesByScore(@PathVariable number: Int,
                            @PathVariable token: UserDTO.RequestToken): ResponseEntity<List<SerieResponseDTO>> {
-        val series = serieService.findTop20SeriesByScore(number, token)
+        val series = serieService.findTopSeriesByScore(number, token)
         return if (series.isEmpty()) {
             ResponseEntity.status(HttpStatus.NOT_FOUND).body(emptyList()) // If the series is not found, return 404
         } else {
