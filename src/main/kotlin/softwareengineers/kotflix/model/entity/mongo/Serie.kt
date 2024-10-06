@@ -1,5 +1,6 @@
 package softwareengineers.kotflix.model.entity.mongo
 
+import com.fasterxml.jackson.annotation.JsonFormat
 import org.springframework.data.annotation.Id
 import org.springframework.data.mongodb.core.mapping.Document
 import jakarta.validation.constraints.NotBlank
@@ -19,6 +20,7 @@ data class Serie (
     var title: String,
 
     @field:NotBlank(message = "Dê uma descrição válida para a série!")
+    @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "dd/MM/yyyy")
     var releaseDate: LocalDate,
 
     @field:NotNull(message = "Defina pelo menos um gênero para a série")

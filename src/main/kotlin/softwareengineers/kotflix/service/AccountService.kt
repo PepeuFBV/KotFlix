@@ -6,6 +6,7 @@ import softwareengineers.kotflix.model.dto.AccountDTO
 import softwareengineers.kotflix.model.dto.ProfileDTO
 import softwareengineers.kotflix.model.entity.h2.Account
 import softwareengineers.kotflix.repository.h2.AccountRepository
+import java.time.format.DateTimeFormatter
 
 @Service
 class AccountService @Autowired constructor(
@@ -13,9 +14,6 @@ class AccountService @Autowired constructor(
     private val profileService: ProfileService
 )
 {
-    // Não faz o menor sentido separar o usuário da conta para depois criar os dois.
-    // -----------------------------------------------------------------------------------------------------------------
-
     fun register(account: Account): Account {
         return repository.save(account)
     }
@@ -142,6 +140,7 @@ class AccountService @Autowired constructor(
         return AccountDTO.Response(
             id = account.id ?: throw IllegalArgumentException("ID do perfil não pode ser nulo"),
             creationDate = account.creationDate,
+            expirationDate = account.expirationDate.format(DateTimeFormatter.ofPattern("dd/MM/yyyy")),
             payment = account.payment ?: "pending",
             profiles = account.profiles.map { profile ->
                 ProfileDTO.Response(

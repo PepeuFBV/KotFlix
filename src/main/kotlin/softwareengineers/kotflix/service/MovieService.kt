@@ -7,21 +7,32 @@ import softwareengineers.kotflix.repository.mongo.MovieRepository
 import softwareengineers.kotflix.utils.Genre
 import java.time.LocalDate
 import org.bson.types.ObjectId
-import org.springframework.http.ResponseEntity
 import softwareengineers.kotflix.model.dto.MovieResponseDTO
+import softwareengineers.kotflix.model.dto.UserDTO
+import java.time.format.DateTimeFormatter
 
 @Service
 class MovieService @Autowired constructor(
-    private val repository: MovieRepository
+    private val repository: MovieRepository,
+    private val userService: UserService
 ) {
-
-    fun findMoviesByTitle(title: String): List<MovieResponseDTO> {
+    fun findMoviesByTitle(title: String, token: UserDTO.RequestToken): List<MovieResponseDTO> {
         require(title.isNotBlank()) { "O título do filme não pode estar em branco." }
+
+        // Verifies if the logged user is a child profile
+        val isChildren = userService.isChildProfileLogged(token)
+
+        // If the user is a child profile, the search will be filtered by the 'children' genre
+        if (isChildren) {
+            val movies = repository.findByTitleContainsForChildren(title)
+            return movies.map { toMovieResponseDTO(it) }
+        }
+
         val movies = repository.findByTitleContains(title)
         return movies.map { toMovieResponseDTO(it) }
     }
 
-    fun findMoviesByGenre(genreStrings: List<String>): List<MovieResponseDTO> {
+    fun findMoviesByGenre(genreStrings: List<String>, token: UserDTO.RequestToken): List<MovieResponseDTO> {
         require(genreStrings.isNotEmpty()) { "Forneça pelo menos um gênero." }
 
         // Converts the list of strings to a list of enums using Enum.entries
@@ -29,16 +40,52 @@ class MovieService @Autowired constructor(
             Genre.entries.find { it.name == genreString }
         }
 
+        // Verifies if the logged user is a child profile
+        val isChildren = userService.isChildProfileLogged(token)
+
+        // If the user is a child profile, the search will be filtered by the 'children' genre
+        if (isChildren) {
+            val movies = repository.findByGenreAndChildren(genres)
+            return movies.map { toMovieResponseDTO(it) }
+        }
+
         val movies = repository.findByGenre(genres)
 
         return movies.map { toMovieResponseDTO(it) }
     }
 
-    fun findMoviesByReleaseDate(releaseDate: LocalDate): List<MovieResponseDTO> {
+    fun findMoviesByReleaseYear(releaseDate: LocalDate, token: UserDTO.RequestToken): List<MovieResponseDTO> {
         require(releaseDate <= LocalDate.now()) { "A data de lançamento não pode ser no futuro." }
 
-        val movies = repository.findByReleaseDate(releaseDate)
+        // Verifies if the logged user is a child profile
+        val isChildren = userService.isChildProfileLogged(token)
 
+        // If the user is a child profile, the search will be filtered by the 'children' genre
+        if (isChildren) {
+            val movies = repository.findByReleaseYearAndChildren(releaseDate.year)
+            return movies.map { toMovieResponseDTO(it) }
+        }
+
+        val movies = repository.findByReleaseYear(releaseDate.year)
+        return movies.map { toMovieResponseDTO(it) }
+    }
+
+    // Metodo para buscar os filmes mais recentes, tipo, os filmes que foram lançados recentemente
+    // Método deve usar a data de lançamento para buscar os filmes mais recentes
+    // E buscar os filmes, por exemplo, dos últimos 5 anos
+    fun findRecentMovies(token: UserDTO.RequestToken): List<MovieResponseDTO> {
+        val twoYearsAgo = LocalDate.now().minusYears(5)
+
+        // Verifies if the logged user is a child profile
+        val isChildren = userService.isChildProfileLogged(token)
+
+        // If the user is a child profile, the search will be filtered by the 'children' genre
+        if (isChildren) {
+            val movies = repository.findByReleaseYearRangeAndChildrenGenre(twoYearsAgo.year, LocalDate.now().year)
+            return movies.map { toMovieResponseDTO(it) }
+        }
+
+        val movies = repository.findByReleaseYearRange(twoYearsAgo.year, LocalDate.now().year)
         return movies.map { toMovieResponseDTO(it) }
     }
 
@@ -73,7 +120,16 @@ class MovieService @Autowired constructor(
         return toMovieResponseDTO(savedMovie)
     }
 
-    fun findAllMovies(): List<MovieResponseDTO> {
+    fun findAllMovies(token: UserDTO.RequestToken): List<MovieResponseDTO> {
+        // Verifies if the logged user is a child profile
+        val isChildren = userService.isChildProfileLogged(token)
+
+        // If the user is a child profile, the search will be filtered by the 'children' genre
+        if (isChildren) {
+            val movies = repository.findByChildrenGenre()
+            return movies.map { toMovieResponseDTO(it) }
+        }
+
         val movies = repository.findAll()
         return movies.map { toMovieResponseDTO(it) }
     }
@@ -98,9 +154,10 @@ class MovieService @Autowired constructor(
             title = movie.title,
             description = movie.description,
             genre = movie.genre.map { it.name },                // Converts the list of enums to a list of strings
-            releaseDate = movie.releaseDate.toString(),
+            releaseDate = movie.releaseDate.format(DateTimeFormatter.ofPattern("dd/MM/yyyy")),
             duration = movie.duration,
             rating = movie.rating,
+            score = movie.score,
             director = movie.director,
             actors = movie.actors,
             posterUrl = movie.posterUrl ?: "",
@@ -108,38 +165,4 @@ class MovieService @Autowired constructor(
             imageUrl = movie.imageUrl ?: ""
         )
     }
-
-    fun getRandomMovie(): MovieResponseDTO {
-        val movies = repository.findAll()
-        val randomIndex = (0 until movies.size).random()
-        return toMovieResponseDTO(movies[randomIndex])
-    }
-
-    // todo: fix this method (no error handling)
-    fun saveAllMovies(movies: List<MovieResponseDTO>) {
-        movies.forEach { movie ->
-            val movieEntity = Movie(
-                title = movie.title,
-                description = movie.description,
-                genre = movie.genre.mapNotNull { genreString ->
-                    Genre.entries.find { it.name == genreString }
-                },
-                releaseDate = LocalDate.parse(movie.releaseDate),
-                duration = movie.duration,
-                rating = movie.rating,
-                director = movie.director,
-                actors = movie.actors,
-                posterUrl = movie.posterUrl,
-                videoUrl = movie.videoUrl,
-                imageUrl = movie.imageUrl
-            )
-            repository.save(movieEntity)
-        }
-    }
-
-    // todo: remove debug method
-    fun deleteAllMovies() {
-        repository.deleteAll()
-    }
-
 }

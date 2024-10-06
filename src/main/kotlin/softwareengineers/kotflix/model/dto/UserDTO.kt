@@ -20,11 +20,6 @@ class UserDTO {
         var code: Int
     )
 
-    data class RequestProfile (
-        @JsonProperty("token") val token: String,
-        @JsonProperty("profileId") val profileId: Long
-    )
-
     data class RequestCodeEmail (
         @field:Email(message = "Email inválido")
         @field:NotBlank(message = "O email é obrigatório")
@@ -45,12 +40,7 @@ class UserDTO {
     )
 
     data class RequestToken (
-        @JsonProperty("token") val token: String,
-    )
-
-    data class RequestSettings (
-        @JsonProperty("token") val token: String,
-        @JsonProperty("profileId") val profileId: Long,
+        @JsonProperty("token") val token: String
     )
 
     data class RequestChangePassword (
@@ -76,25 +66,6 @@ class UserDTO {
         @JsonProperty("id") val id: Long,
         @JsonProperty("email") var email: String?,
         @JsonProperty("account") val account: AccountDTO.Response?
-    )
-
-    data class SettingsResponse (
-        @JsonProperty("hasConfirmedPayment") val hasConfirmedPayment: Boolean,
-        @JsonProperty("profile") val profile: ProfileFullResponse,
-        @JsonProperty("profiles") val profiles: List<ProfileFullResponse>
-    )
-
-    data class ProfileResponse (
-        @JsonProperty("id") val id: Long,
-        @JsonProperty("name") val name: String,
-        @JsonProperty("image") val image: String
-    )
-
-    data class ProfileFullResponse (
-        @JsonProperty("id") val id: Long,
-        @JsonProperty("name") val name: String,
-        @JsonProperty("image") val image: String,
-        @JsonProperty("isChildProfile") val isChildProfile: Boolean
     )
 
     data class ResponseCode (

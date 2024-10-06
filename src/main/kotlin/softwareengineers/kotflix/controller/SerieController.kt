@@ -7,10 +7,10 @@ import softwareengineers.kotflix.service.SerieService
 import org.bson.types.ObjectId
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.http.HttpStatus
+import softwareengineers.kotflix.model.dto.UserDTO
 import java.time.LocalDate
 import java.time.format.DateTimeParseException
 
-@CrossOrigin(origins=["*"])
 @RestController
 @RequestMapping("/api/series")
 class SerieController @Autowired constructor(
@@ -18,12 +18,13 @@ class SerieController @Autowired constructor(
 ) {
 
     // Searches for series using regex to match the title
-    @GetMapping("/title/{title}")
-    fun findByTitle(@PathVariable title: String): ResponseEntity<List<SerieResponseDTO>> {
+    @GetMapping("/title/{title}/{token}")
+    fun findByTitle(@PathVariable title: String,
+                    @PathVariable token: UserDTO.RequestToken): ResponseEntity<List<SerieResponseDTO>> {
         if (title.isBlank()) {
             return ResponseEntity.badRequest().body(emptyList())
         }
-        val series = serieService.findSeriesByTitle(title)
+        val series = serieService.findSeriesByTitle(title, token)
 
         return if (series.isEmpty()) {
             ResponseEntity.status(HttpStatus.NOT_FOUND).body(emptyList())
@@ -34,14 +35,15 @@ class SerieController @Autowired constructor(
 
     // Search for series by release date
     // Expected format for releaseDate: api/series/releaseDate/2024-08-21
-    @GetMapping("/releaseDate/{releaseDate}")
-    fun findByReleaseDate(@PathVariable releaseDate: String): ResponseEntity<List<SerieResponseDTO>> {
+    @GetMapping("/releaseDate/{releaseDate}/{token}")
+    fun findByReleaseDate(@PathVariable releaseDate: String,
+                          @PathVariable token: UserDTO.RequestToken): ResponseEntity<List<SerieResponseDTO>> {
         return try {
             val parsedDate = LocalDate.parse(releaseDate) // Converts the string to a LocalDate
             if (parsedDate.isAfter(LocalDate.now())) { // Checks if the date is in the future
                 ResponseEntity.badRequest().body(emptyList()) // Returns 400 if the date is in the future
             } else {
-                val series = serieService.findSeriesByReleaseDate(parsedDate)
+                val series = serieService.findSeriesByReleaseYear(parsedDate, token)
                 if (series.isEmpty()) {
                     ResponseEntity.status(HttpStatus.NOT_FOUND).body(emptyList())
                 } else {
@@ -54,13 +56,14 @@ class SerieController @Autowired constructor(
     }
 
     // Search for series by genre
-    @GetMapping("/genre")
-    fun findByGenre(@RequestParam(value = "genres") genres: List<String>): ResponseEntity<List<SerieResponseDTO>> {
+    @GetMapping("/genre/{token}")
+    fun findByGenre(@RequestParam(value = "genres") genres: List<String>,
+                    @PathVariable token: UserDTO.RequestToken): ResponseEntity<List<SerieResponseDTO>> {
         if (genres.isEmpty()) {
             return ResponseEntity.badRequest().body(emptyList())
         }
 
-        val series = serieService.findSeriesByGenre(genres)
+        val series = serieService.findSeriesByGenre(genres, token)
 
         return if (series.isEmpty()) {
             ResponseEntity.status(HttpStatus.NOT_FOUND).body(emptyList()) // If the series is not found, return 404
@@ -70,9 +73,20 @@ class SerieController @Autowired constructor(
     }
 
     // Search for all series
-    @GetMapping
-    fun findAll(): ResponseEntity<List<SerieResponseDTO>?> {
-        val series = serieService.findAllSeries()
+    @GetMapping("/{token}")
+    fun findAll(@PathVariable token: UserDTO.RequestToken): ResponseEntity<List<SerieResponseDTO>?> {
+        val series = serieService.findAllSeries(token)
+        return if (series.isEmpty()) {
+            ResponseEntity.status(HttpStatus.NOT_FOUND).body(emptyList()) // If the series is not found, return 404
+        } else {
+            ResponseEntity.ok(series)
+        }
+    }
+
+    // Métodos que busca series mais recentes (intervalo está configurado para 5 anos)
+    @GetMapping("/recentSeries/{token}")
+    fun findSeriesByReleaseYearRange(@PathVariable token: UserDTO.RequestToken): ResponseEntity<List<SerieResponseDTO>> {
+        val series = serieService.findSeriesByReleaseYearRange(token)
         return if (series.isEmpty()) {
             ResponseEntity.status(HttpStatus.NOT_FOUND).body(emptyList()) // If the series is not found, return 404
         } else {

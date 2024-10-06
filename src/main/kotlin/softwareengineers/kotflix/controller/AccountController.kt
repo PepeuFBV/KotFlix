@@ -10,14 +10,12 @@ import org.springframework.beans.factory.annotation.Autowired
 import java.lang.IllegalArgumentException
 import java.util.NoSuchElementException
 
-@CrossOrigin(origins=["*"])
 @RestController
-@RequestMapping("/api/accounts")
+@RequestMapping("/accounts")
 class AccountController @Autowired constructor(
     private val accountService: AccountService
 ) {
     // Um código de respeito!
-
     // Cria uma nova conta (Se for usar né...)
     @PostMapping
     fun createAccount(@Valid @RequestBody request: AccountDTO.CreateRequest): ResponseEntity<AccountDTO.Response> {

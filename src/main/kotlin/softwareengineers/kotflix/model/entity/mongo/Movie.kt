@@ -1,5 +1,6 @@
 package softwareengineers.kotflix.model.entity.mongo
 
+import com.fasterxml.jackson.annotation.JsonFormat
 import org.springframework.data.annotation.Id
 import org.springframework.data.mongodb.core.mapping.Document
 import jakarta.validation.constraints.*
@@ -22,12 +23,15 @@ data class Movie(
     var genre: List<Genre> = emptyList(),
 
     @field:NotNull(message = "É necessário informar a data de lançamento do filme!")
+    @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "dd/MM/yyyy")
     var releaseDate: LocalDate,
 
     @field:Min(value = 1, message = "A duração deve ser maior que 0!")
     var duration: Int, // Armazena a duração em minutos
 
     var rating: String? = null,
+
+    var score: Float? = null,
 
     @field:NotNull(message = "informe ao menos um diretor!")
     var director: List<String> = emptyList(),

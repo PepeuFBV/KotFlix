@@ -4,12 +4,9 @@ import org.bson.types.ObjectId
 import softwareengineers.kotflix.model.entity.mongo.Movie
 import org.springframework.data.mongodb.repository.MongoRepository
 import org.springframework.data.mongodb.repository.Query
-import org.springframework.stereotype.Repository
 import softwareengineers.kotflix.utils.Genre
-import java.time.LocalDate
 
 interface MovieRepository : MongoRepository<Movie, ObjectId> {
-
     // Search movies by title
     // { 'title': { \$regex: ?0, \$options: 'i' } }
     // title: is the field we want to search
@@ -20,8 +17,21 @@ interface MovieRepository : MongoRepository<Movie, ObjectId> {
     @Query("{ 'title': { \$regex: ?0, \$options: 'i' } }")
     fun findByTitleContains(title: String): List<Movie>
 
-    // Method for searching movies by release date (if needed)
-    fun findByReleaseDate(releaseDate: LocalDate): List<Movie>
+    // Search movies by releaseDate
+    @Query("{ 'releaseDate': { \$gte: { \$date: '?0-01-01' }, \$lt: { \$date: '?0-12-31' } } }")
+    fun findByReleaseYear(year: Int): List<Movie>
+
+    // Search movies by releaseDate range
+    @Query("{ 'releaseDate': { \$gte: { \$date: '?0-01-01' }, \$lt: { \$date: '?1-12-31' } } }")
+    fun findByReleaseYearRange(startYear: Int, endYear: Int): List<Movie>
+
+    // Search movies by releaseDate range and genre
+    @Query("{ 'releaseDate': { \$gte: { \$date: '?0-01-01' }, \$lt: { \$date: '?1-12-31' } }, 'genres': 'CHILDREN' }")
+    fun findByReleaseYearRangeAndChildrenGenre(startYear: Int, endYear: Int): List<Movie>
+
+    // Método que busca filmes pela data de lançamento e que tenham o gênero 'children'
+    @Query("{ \$and: [ { 'releaseDate': ?0 }, { 'genre': 'CHILDREN' } ] }")
+    fun findByReleaseYearAndChildren(year: Int): List<Movie>
 
     // Query to search movies by genre
     // { 'genre': { \$in: ?0 } }
@@ -31,6 +41,18 @@ interface MovieRepository : MongoRepository<Movie, ObjectId> {
     // The findByGenre method receives a list of genres and returns a list of movies that contain at least one of the genres in the list
     @Query("{ 'genre': { \$in: ?0 } }")
     fun findByGenre(genres: List<Genre>): List<Movie>
+
+    // Método que busca filmes pelo título e verifica se o gênero é 'children'
+    @Query("{ 'title': { \$regex: ?0, \$options: 'i' }, 'genre': { \$in: ['CHILDREN'] } }")
+    fun findByTitleContainsForChildren(title: String): List<Movie>
+
+    // Método que busca filmes por gênero e filtra apenas aqueles que contêm 'children'
+    @Query("{ \$and: [ { 'genre': { \$in: ?0 } }, { 'genre': 'CHILDREN' } ] }")
+    fun findByGenreAndChildren(genres: List<Genre>): List<Movie>
+
+    // Método específico para buscar filmes com gênero 'children'
+    @Query("{ 'genre': 'CHILDREN' }")
+    fun findByChildrenGenre(): List<Movie>
 
     // Endpoints usage examples:
     // GET /series/searchByGenre?genres=Action,Drama

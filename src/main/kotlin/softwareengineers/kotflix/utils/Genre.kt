@@ -11,5 +11,6 @@ enum class Genre {
     FANTASY,
     ANIMATION,
     MYSTERY,
-    ScienceFiction
+    ScienceFiction,
+    CHILDREN,
 }
