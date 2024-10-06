@@ -11,6 +11,7 @@ import softwareengineers.kotflix.model.dto.UserDTO
 import java.time.LocalDate
 import java.time.format.DateTimeParseException
 
+@CrossOrigin(origins=["*"])
 @RestController
 @RequestMapping("/api/series")
 class SerieController @Autowired constructor(
@@ -91,6 +92,28 @@ class SerieController @Autowired constructor(
             ResponseEntity.status(HttpStatus.NOT_FOUND).body(emptyList()) // If the series is not found, return 404
         } else {
             ResponseEntity.ok(series)
+        }
+    }
+
+    // Método que busca as séries mais bem avaliadas
+    @GetMapping("/topRated/{token}")
+    fun findTopRatedSeries(@PathVariable token: UserDTO.RequestToken): ResponseEntity<List<SerieResponseDTO>> {
+        val series = serieService.findTop20SeriesByScore(token)
+        return if (series.isEmpty()) {
+            ResponseEntity.status(HttpStatus.NOT_FOUND).body(emptyList()) // If the series is not found, return 404
+        } else {
+            ResponseEntity.ok(series)
+        }
+    }
+
+    // Método que busca uma série aleatória
+    @GetMapping("/random/{token}")
+    fun findRandomSerie(@PathVariable token: UserDTO.RequestToken): ResponseEntity<SerieResponseDTO> {
+        val serie = serieService.findRandomSerie(token)
+        return if (serie != null) {
+            ResponseEntity.ok(serie)
+        } else {
+            ResponseEntity.status(HttpStatus.NOT_FOUND).body(null) // If series isn't found, return 404
         }
     }
 

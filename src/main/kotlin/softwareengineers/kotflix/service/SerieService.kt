@@ -85,7 +85,7 @@ class SerieService @Autowired constructor(
         return series.map { toSerieResponseDTO(it) }
     }
 
-    // Método que busca series em um intervalo de anos de lançamento
+    // Método que busca seriess eme um intervalo de anos de lançamento
     fun findSeriesByReleaseYearRange(token: UserDTO.RequestToken): List<SerieResponseDTO> {
         val startYear = LocalDate.now().minusYears(5).year
 
@@ -106,6 +106,41 @@ class SerieService @Autowired constructor(
         return repository.findById(id) // Returns an Optional<Serie>
             .map { toSerieResponseDTO(it) }
             .orElse(null)
+    }
+
+    // Método que retorna as 20 series com os maiores scores
+    fun findTop20SeriesByScore(token: UserDTO.RequestToken): List<SerieResponseDTO> {
+        // Verifies if the logged user is a child profile
+        val isChildren = userService.isChildProfileLogged(token)
+
+        var topSeries = repository.findTop20SerieByScore()
+
+        if (isChildren) {
+            topSeries = topSeries.filter { serie -> serie.genre.contains(Genre.CHILDREN) }
+        }
+
+        val series = if (topSeries.size < 20) {
+            topSeries
+        } else {
+            topSeries.take(20) // Retorna os 20 filmes com os maiores scores
+        }
+
+        return series.map { toSerieResponseDTO(it) }
+    }
+
+    // Método que retorna uma seriee aleatório
+    fun findRandomSerie(token: UserDTO.RequestToken): SerieResponseDTO? {
+        // Verifies if the logged user is a child profile
+        val isChildren = userService.isChildProfileLogged(token)
+
+        // If the user is a child profile, the search will be filtered by the 'children' genre
+        if (isChildren) {
+            val series = repository.findRandomChildrenSerie()
+            return  series?.let { toSerieResponseDTO(it) }
+        }
+
+        val randomSerie = repository.findRandomSerie()
+        return randomSerie?.let { toSerieResponseDTO(it) }
     }
 
     fun saveSerie(serie: Serie): SerieResponseDTO {

@@ -1,6 +1,7 @@
 package softwareengineers.kotflix.repository.mongo
 
 import org.bson.types.ObjectId
+import org.springframework.data.mongodb.repository.Aggregation
 import softwareengineers.kotflix.model.entity.mongo.Movie
 import org.springframework.data.mongodb.repository.MongoRepository
 import org.springframework.data.mongodb.repository.Query
@@ -29,7 +30,7 @@ interface MovieRepository : MongoRepository<Movie, ObjectId> {
     @Query("{ 'releaseDate': { \$gte: { \$date: '?0-01-01' }, \$lt: { \$date: '?1-12-31' } }, 'genres': 'CHILDREN' }")
     fun findByReleaseYearRangeAndChildrenGenre(startYear: Int, endYear: Int): List<Movie>
 
-    // Método que busca filmes pela data de lançamento e que tenham o gênero 'children'
+    // Método que busca filmes pela data de lançamento e que tenham o genero 'children'
     @Query("{ \$and: [ { 'releaseDate': ?0 }, { 'genre': 'CHILDREN' } ] }")
     fun findByReleaseYearAndChildren(year: Int): List<Movie>
 
@@ -54,7 +55,37 @@ interface MovieRepository : MongoRepository<Movie, ObjectId> {
     @Query("{ 'genre': 'CHILDREN' }")
     fun findByChildrenGenre(): List<Movie>
 
-    // Endpoints usage examples:
-    // GET /series/searchByGenre?genres=Action,Drama
-    // GET /series/searchByTitle?title=nar
+    // Método que busca um filme aleatório
+    @Aggregation("{ \$sample: { size: 1 } }")
+    fun findRandomMovie(): Movie?
+
+    // Método que busca os 20 filmes com os maiores scores
+    @Query(value = "{}", sort = "{ 'score': -1 }")
+    fun findTop20MoviesByScore(): List<Movie>
+
+    // Método que busca um filme aleatório com o genero 'children'
+    @Aggregation(
+        "{ \$match: { 'genre': 'CHILDREN' } }",
+        "{ \$sample: { size: 1 } }"
+    )
+    fun findRandomChildrenMovie(): Movie?
+
+    /*
+        Agregação é um processo no MongoDB que permite realizar operações em
+        um conjunto de documentos e retornar resultados computados. Em vez de
+        simplesmente retornar os documentos que correspondem a uma consulta,
+        a agregação permite transformar os dados. Isso pode incluir:
+
+        Filtragem de documentos.
+        Agrupamento de dados por campos específicos.
+        Cálculo de valores agregados (como somas, médias, contagens, etc.).
+        Ordenação e projeção de campos.
+
+        $match é um estágio no pipeline de agregação do MongoDB que filtra os documentos.
+        Ele é usado para selecionar documentos que atendem a critérios específicos.
+        Por exemplo, se você quiser encontrar todos os filmes que pertencem ao gênero "CHILDREN"
+
+        $sample é outro estágio no pipeline de agregação que permite selecionar um número aleatório de documentos de um conjunto.
+        Este estágio é útil quando você deseja obter uma amostra aleatória dos dados.
+    */
 }

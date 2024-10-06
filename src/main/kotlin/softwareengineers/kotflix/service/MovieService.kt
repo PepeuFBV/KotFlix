@@ -16,6 +16,11 @@ class MovieService @Autowired constructor(
     private val repository: MovieRepository,
     private val userService: UserService
 ) {
+    // Uma opção para refatorar esse código seria criar um campo privado para armazenar o valor de "Genre.CHILDREN"
+    // Toda vida que algum método dessa classe fosse chamado, seria injetado pelo spring o valor do campo isChildProfile
+    // Da conta logada, então, não precisaria repetir o código em todos os métodos, mas a única vantagem seria essa mesma
+    // Já que o método para verificar o perfil logado continuariaa sendo chamado toda vida que entrasse aqui.
+
     fun findMoviesByTitle(title: String, token: UserDTO.RequestToken): List<MovieResponseDTO> {
         require(title.isNotBlank()) { "O título do filme não pode estar em branco." }
 
@@ -70,7 +75,7 @@ class MovieService @Autowired constructor(
         return movies.map { toMovieResponseDTO(it) }
     }
 
-    // Metodo para buscar os filmes mais recentes, tipo, os filmes que foram lançados recentemente
+    // Metodo para buscar os filmes mais recentes, tipo, os filmes que foram lancados recentemente
     // Método deve usar a data de lançamento para buscar os filmes mais recentes
     // E buscar os filmes, por exemplo, dos últimos 5 anos
     fun findRecentMovies(token: UserDTO.RequestToken): List<MovieResponseDTO> {
@@ -134,6 +139,41 @@ class MovieService @Autowired constructor(
         return movies.map { toMovieResponseDTO(it) }
     }
 
+    // Método que retorna os 20 filmes com os maiores scores
+    fun findTop20MoviesByScore(token: UserDTO.RequestToken): List<MovieResponseDTO> {
+        // Verifies if the logged user is a child profile
+        val isChildren = userService.isChildProfileLogged(token)
+
+        var topMovies = repository.findTop20MoviesByScore()
+
+        if (isChildren) {
+            topMovies = topMovies.filter { movie -> movie.genre.contains(Genre.CHILDREN) }
+        }
+
+        val movies = if (topMovies.size < 20) {
+            topMovies
+        } else {
+            topMovies.take(20) // Retorna os 20 filmes com os maiores scores
+        }
+
+        return movies.map { toMovieResponseDTO(it) }
+    }
+
+    // Método que retorna um filme aleatório
+    fun getRandomMovie(token: UserDTO.RequestToken): MovieResponseDTO? {
+        // Verifies if the logged user is a child profile
+        val isChildren = userService.isChildProfileLogged(token)
+
+        // If the user is a child profile, the search will be filtered by the 'children' genre
+        if (isChildren) {
+            val movies = repository.findRandomChildrenMovie()
+            return  movies?.let { toMovieResponseDTO(it) }
+        }
+
+        val randomMovie = repository.findRandomMovie()
+        return randomMovie?.let { toMovieResponseDTO(it) }
+    }
+
     private fun validateMovie(movie: Movie) {
         require(movie.title.isNotBlank()) { "O título do filme não pode estar em branco." }
         require(movie.description.isNotBlank()) { "A descrição do filme não pode estar em branco." }
@@ -164,5 +204,33 @@ class MovieService @Autowired constructor(
             videoUrl = movie.videoUrl ?: "",
             imageUrl = movie.imageUrl ?: ""
         )
+    }
+
+    // todo: fix this method (no error handling)
+    fun saveAllMovies(movies: List<MovieResponseDTO>) {
+        movies.forEach { movie ->
+            val movieEntity = Movie(
+                title = movie.title,
+                description = movie.description,
+                genre = movie.genre.mapNotNull { genreString ->
+                    Genre.entries.find { it.name == genreString }
+                },
+                releaseDate = LocalDate.parse(movie.releaseDate),
+                duration = movie.duration,
+                rating = movie.rating,
+                score = movie.score,
+                director = movie.director,
+                actors = movie.actors,
+                posterUrl = movie.posterUrl,
+                videoUrl = movie.videoUrl,
+                imageUrl = movie.imageUrl
+            )
+            repository.save(movieEntity)
+        }
+    }
+
+    // todo: remove debug method
+    fun deleteAllMovies() {
+        repository.deleteAll()
     }
 }

@@ -11,6 +11,7 @@ import softwareengineers.kotflix.service.MovieService
 import java.time.LocalDate
 import java.time.format.DateTimeParseException
 
+@CrossOrigin(origins=["*"])
 @RestController
 @RequestMapping("/api/movies")
 class MovieController @Autowired constructor(
@@ -74,11 +75,22 @@ class MovieController @Autowired constructor(
         }
     }
 
-    // Método que busca os filmes mais recentes, tipo, os filmes que foram lançados recentemente
+    // Método que busca os filmes mais recentes, tipo, os filmes que foram lancados recentemente
     // Método deve usar a data de lançamento para buscar os filmes mais recentes
     @GetMapping("/recentMovies/{token}")
     fun findRecentMovies(@PathVariable token: UserDTO.RequestToken): ResponseEntity<List<MovieResponseDTO>> {
         val movies = movieService.findRecentMovies(token)
+        return if (movies.isEmpty()) {
+            ResponseEntity.status(HttpStatus.NOT_FOUND).body(emptyList())
+        } else {
+            ResponseEntity.ok(movies)
+        }
+    }
+
+    // Método que busca os 20 filmes com os maiores scores
+    @GetMapping("/top20Movies/{token}")
+    fun findTop20MoviesByScore(@PathVariable token: UserDTO.RequestToken): ResponseEntity<List<MovieResponseDTO>> {
+        val movies = movieService.findTop20MoviesByScore(token)
         return if (movies.isEmpty()) {
             ResponseEntity.status(HttpStatus.NOT_FOUND).body(emptyList())
         } else {
@@ -112,5 +124,29 @@ class MovieController @Autowired constructor(
         } else {
             ResponseEntity.ok(movies)
         }
+    }
+
+    @GetMapping("/random/{token}")
+    fun getRandom(@PathVariable token: UserDTO.RequestToken): ResponseEntity<MovieResponseDTO> {
+        val movie = movieService.getRandomMovie(token)
+        return ResponseEntity.ok(movie)
+    }
+
+    // debug method to save a list of movies sent by the user
+    @PostMapping("/save_all")
+    fun saveAll(@RequestBody movies: List<MovieResponseDTO>): ResponseEntity<Void> {
+        try {
+            movieService.saveAllMovies(movies)
+        } catch (e: IllegalArgumentException) {
+            return ResponseEntity.badRequest().build()
+        }
+        return ResponseEntity.ok().build()
+    }
+
+    // debug method to delete all movies from the database
+    @DeleteMapping("/delete_all")
+    fun deleteAll(): ResponseEntity<Void> {
+        movieService.deleteAllMovies()
+        return ResponseEntity.ok().build()
     }
 }

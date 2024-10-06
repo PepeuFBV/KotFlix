@@ -10,6 +10,7 @@ import org.springframework.beans.factory.annotation.Autowired
 import java.lang.IllegalArgumentException
 import java.util.NoSuchElementException
 
+@CrossOrigin(origins=["*"])
 @RestController
 @RequestMapping("/profiles")
 class ProfileController @Autowired constructor(
@@ -65,7 +66,7 @@ class ProfileController @Autowired constructor(
         }
     }
 
-    // Atualiza o valor de isLogged de um único perfil
+    // Pode ser útil ou não, depende do contexto
     @PutMapping("/{id}/isLogged")
     fun updateIsLoggedById(@PathVariable id: Long, @RequestParam isLogged: Boolean): ResponseEntity<Void> {
         profileService.updateLoggedStatus(id, isLogged)
