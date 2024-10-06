@@ -15,11 +15,13 @@ import softwareengineers.kotflix.utils.EmailService
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
 import java.security.SecureRandom
+import java.time.LocalDate
 
 @Service
 class UserService @Autowired constructor(
     private val repository: UserRepository,
     private val accountService: AccountService,
+    private val profileService: ProfileService,
     private val passwordEncoder: PasswordEncoder,
     private val emailService: EmailService
 ) {
@@ -100,55 +102,6 @@ class UserService @Autowired constructor(
             token = user.token!!,
             hasConfirmedEmail = user.hasCofirmedEmail!!,
             hasConfirmedPayment = user.hasConfirmedPayment!!
-        )
-    }
-
-    fun getAllProfiles(user: UserDTO.RequestToken): List<UserDTO.ProfileResponse> {
-        val usr = repository.findByToken(user.token) ?: throw ResponseStatusException(HttpStatus.NOT_FOUND, "Usuário inexistente")
-        val account = usr.account ?: throw ResponseStatusException(HttpStatus.NOT_FOUND, "Account inexistente") // should never trigger
-        val profiles = account.profiles.map { profile ->
-            UserDTO.ProfileResponse(
-                profile.id!!,
-                profile.name,
-                profile.image
-            )
-        }
-        return profiles
-    }
-
-    fun getProfile(user: UserDTO.RequestProfile): UserDTO.ProfileFullResponse {
-        val usr = repository.findByToken(user.token) ?: throw ResponseStatusException(HttpStatus.NOT_FOUND, "Usuário inexistente")
-        val account = usr.account ?: throw ResponseStatusException(HttpStatus.NOT_FOUND, "Account inexistente") // should never trigger
-        val profile = account.profiles.find { it.id == user.profileId } ?: throw ResponseStatusException(HttpStatus.NOT_FOUND, "Perfil inexistente")
-        return UserDTO.ProfileFullResponse(
-            profile.id!!,
-            profile.name,
-            profile.image,
-            profile.isChildProfile,
-        )
-    }
-
-    fun getSettingsByToken(request: UserDTO.RequestSettings): UserDTO.SettingsResponse {
-        val user = repository.findByToken(request.token) ?: throw ResponseStatusException(HttpStatus.NOT_FOUND, "Usuário inexistente")
-        val account = user.account ?: throw ResponseStatusException(HttpStatus.NOT_FOUND, "Account inexistente")
-        val profile = account.profiles.find { it.id == request.profileId } ?: throw ResponseStatusException(HttpStatus.NOT_FOUND, "Perfil inexistente")
-        val profiles = account.profiles.filter { it.id != request.profileId }.map { currentProfile ->
-            UserDTO.ProfileFullResponse(
-                currentProfile.id!!,
-                currentProfile.name,
-                currentProfile.image,
-                currentProfile.isChildProfile,
-            )
-        }
-        return UserDTO.SettingsResponse(
-            user.hasConfirmedPayment!!,
-            UserDTO.ProfileFullResponse(
-                profile.id!!,
-                profile.name,
-                profile.image,
-                profile.isChildProfile
-            ),
-            profiles
         )
     }
 
@@ -280,6 +233,7 @@ class UserService @Autowired constructor(
             AccountDTO.Response(
                 account.user.id!!,
                 account.creationDate,
+                formatLocalDate(account.expirationDate),
                 account.payment!!,
                 profilesDTO
             )
@@ -309,6 +263,7 @@ class UserService @Autowired constructor(
             AccountDTO.Response(
                 userId,
                 account.creationDate,
+                formatLocalDate(account.expirationDate),
                 payment,
                 profiles
             )
@@ -330,6 +285,7 @@ class UserService @Autowired constructor(
                 AccountDTO.Response(
                     user.account!!.user.id!!,
                     user.account!!.creationDate,
+                    formatLocalDate(user.account!!.expirationDate),
                     user.account!!.payment!!,
                     user.account!!.profiles.map { profile ->
                         ProfileDTO.Response(
@@ -359,6 +315,7 @@ class UserService @Autowired constructor(
             AccountDTO.Response(
                 usr.account!!.user.id!!,
                 usr.account!!.creationDate,
+                formatLocalDate(usr.account!!.expirationDate),
                 usr.account!!.payment!!,
                 usr.account!!.profiles.map { profile ->
                     ProfileDTO.Response(
@@ -403,10 +360,30 @@ class UserService @Autowired constructor(
             AccountDTO.Response(
                 account.user.id!!,
                 account.creationDate,
+                formatLocalDate(account.expirationDate),
                 account.payment!!,
                 profilesDTO
             )
         )
     }
 
+    // Método que verifica se o perfil logado é de criança
+    // Busca a conta através do token do usuário
+    fun isChildProfileLogged(request: UserDTO.RequestToken): Boolean {
+        // Busca o usuário através do token
+        val user = repository.findByToken(request.token) ?: throw ResponseStatusException(HttpStatus.NOT_FOUND, "Usuário inexistente")
+
+        // Checa se o usuário tem uma conta associada
+        val account = user.account ?: throw ResponseStatusException(HttpStatus.NOT_FOUND, "Account inexistente")
+
+        // Checa se o perfil logado é de criança
+        return profileService.findLoggedProfile(account.id!!).isChildProfile
+    }
+
+    // Métodos apenas para formatar as datas e deixar no formato dia/mês/ano
+    // ficar bonitinho no frontend!
+    fun formatLocalDate(date: LocalDate): String {
+        val formatter = DateTimeFormatter.ofPattern("dd/MM/yyyy")
+        return date.format(formatter)
+    }
 }

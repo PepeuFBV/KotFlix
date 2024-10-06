@@ -6,27 +6,29 @@ import org.springframework.http.HttpStatus
 import org.springframework.http.ResponseEntity
 import org.springframework.web.bind.annotation.*
 import softwareengineers.kotflix.model.dto.MovieResponseDTO
+import softwareengineers.kotflix.model.dto.UserDTO
 import softwareengineers.kotflix.service.MovieService
 import java.time.LocalDate
 import java.time.format.DateTimeParseException
 
 @CrossOrigin(origins=["*"])
 @RestController
-@RequestMapping("/movies")
+@RequestMapping("/api/movies")
 class MovieController @Autowired constructor(
-    private val movieService: MovieService
+    private val movieService: MovieService,
 ) {
 
     // The class GlobalExceptionHandler is responsible for handling all exceptions that can be thrown in this controller
     // (IllegalArgumentException)
-
     // Search movies by title with regex functions
-    @GetMapping("/title/{title}")
-    fun findByTitle(@PathVariable title: String): ResponseEntity<List<MovieResponseDTO>> {
+    @GetMapping("/title/{title}/{token}")
+    fun findByTitle(@PathVariable title: String,
+                    @PathVariable token : UserDTO.RequestToken): ResponseEntity<List<MovieResponseDTO>> {
         if (title.isBlank()) { // Verifica se o título é vazio
             return ResponseEntity.badRequest().body(emptyList())
         }
-        val movies = movieService.findMoviesByTitle(title) // Busca os filmes
+
+        val movies = movieService.findMoviesByTitle(title, token) // Busca os filmes
 
         return if (movies.isEmpty()) { // Verifica se a lista de filmes está vazia
             ResponseEntity.status(HttpStatus.NOT_FOUND).body(emptyList())
@@ -36,13 +38,14 @@ class MovieController @Autowired constructor(
     }
 
     // Search movies by genre
-    @GetMapping("/genre")
-    fun findByGenre(@RequestParam(value = "genres") genres: List<String>): ResponseEntity<List<MovieResponseDTO>> {
+    @GetMapping("/genre/{token}")
+    fun findByGenre(@RequestParam(value = "genres") genres: List<String>,
+                    @PathVariable token: UserDTO.RequestToken): ResponseEntity<List<MovieResponseDTO>> {
         if (genres.isEmpty()) {
             return ResponseEntity.badRequest().body(emptyList())
         }
 
-        val movies = movieService.findMoviesByGenre(genres)
+        val movies = movieService.findMoviesByGenre(genres, token)
 
         return if (movies.isEmpty()) {
             ResponseEntity.status(HttpStatus.NOT_FOUND).body(emptyList())
@@ -52,14 +55,15 @@ class MovieController @Autowired constructor(
     }
 
     // Search movies by releaseDate, the format is 'yyyy-MM-dd'
-    @GetMapping("/releaseDate/{releaseDate}")
-    fun findByReleaseDate(@PathVariable releaseDate: String): ResponseEntity<List<MovieResponseDTO>> {
+    @GetMapping("/releaseDate/{releaseDate}/{token}")
+    fun findByReleaseDate(@PathVariable releaseDate: String,
+                          @PathVariable token: UserDTO.RequestToken): ResponseEntity<List<MovieResponseDTO>> {
         return try {
             val parsedDate = LocalDate.parse(releaseDate) // Tenta converter a string para LocalDate
             if (parsedDate.isAfter(LocalDate.now())) { // Verifica se a data é no futuro
                 ResponseEntity.badRequest().body(emptyList()) // Retorna erro 400 se a data estiver no futuro
             } else {
-                val series = movieService.findMoviesByReleaseDate(parsedDate) // Busca as séries
+                val series = movieService.findMoviesByReleaseYear(parsedDate, token) // Busca as séries
                 if (series.isEmpty()) { // Verifica se a lista de séries está vazia
                     ResponseEntity.status(HttpStatus.NOT_FOUND).body(emptyList())
                 } else {
@@ -68,6 +72,29 @@ class MovieController @Autowired constructor(
             }
         } catch (e: DateTimeParseException) { // Captura erro de parsing
             ResponseEntity.badRequest().body(emptyList()) // Retorna erro 400 se a data estiver em formato inválido
+        }
+    }
+
+    // Método que busca os filmes mais recentes, tipo, os filmes que foram lancados recentemente
+    // Método deve usar a data de lançamento para buscar os filmes mais recentes
+    @GetMapping("/recentMovies/{token}")
+    fun findRecentMovies(@PathVariable token: UserDTO.RequestToken): ResponseEntity<List<MovieResponseDTO>> {
+        val movies = movieService.findRecentMovies(token)
+        return if (movies.isEmpty()) {
+            ResponseEntity.status(HttpStatus.NOT_FOUND).body(emptyList())
+        } else {
+            ResponseEntity.ok(movies)
+        }
+    }
+
+    // Método que busca os 20 filmes com os maiores scores
+    @GetMapping("/top20Movies/{token}")
+    fun findTop20MoviesByScore(@PathVariable token: UserDTO.RequestToken): ResponseEntity<List<MovieResponseDTO>> {
+        val movies = movieService.findTop20MoviesByScore(token)
+        return if (movies.isEmpty()) {
+            ResponseEntity.status(HttpStatus.NOT_FOUND).body(emptyList())
+        } else {
+            ResponseEntity.ok(movies)
         }
     }
 
@@ -88,9 +115,10 @@ class MovieController @Autowired constructor(
         }
     }
 
-    @GetMapping
-    fun findAll(): ResponseEntity<List<MovieResponseDTO>> {
-        val movies = movieService.findAllMovies()
+    // Search all movies
+    @GetMapping("/{token}")
+    fun findAll(@PathVariable token: UserDTO.RequestToken): ResponseEntity<List<MovieResponseDTO>> {
+        val movies = movieService.findAllMovies(token)
         return if (movies.isEmpty()) {
             ResponseEntity.status(HttpStatus.NOT_FOUND).body(emptyList())
         } else {
@@ -98,9 +126,9 @@ class MovieController @Autowired constructor(
         }
     }
 
-    @GetMapping("/random")
-    fun getRandom(): ResponseEntity<MovieResponseDTO> {
-        val movie = movieService.getRandomMovie()
+    @GetMapping("/random/{token}")
+    fun getRandom(@PathVariable token: UserDTO.RequestToken): ResponseEntity<MovieResponseDTO> {
+        val movie = movieService.getRandomMovie(token)
         return ResponseEntity.ok(movie)
     }
 
@@ -121,5 +149,4 @@ class MovieController @Autowired constructor(
         movieService.deleteAllMovies()
         return ResponseEntity.ok().build()
     }
-
 }

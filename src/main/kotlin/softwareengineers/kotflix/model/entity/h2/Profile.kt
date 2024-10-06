@@ -16,7 +16,7 @@ data class Profile(
     @field:NotBlank(message = "Insira um nome para o perfil")
     var name: String,
 
-    var image: String,
+    var image: Int,
 
     var isChildProfile: Boolean = false,
 
@@ -25,4 +25,8 @@ data class Profile(
     var account: Account,
 
     var logged: Boolean = false
-)
+) { // Sobrescreve o método toString para evitar problemas com referências cíclicas
+    override fun toString(): String {
+        return "Profile(id=$id, name='$name', image=$image, isChildProfile=$isChildProfile)"
+    }
+}

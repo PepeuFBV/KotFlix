@@ -11,26 +11,46 @@ class ProfileDTO {
         @JsonProperty("accountId") val accountId: Long,
         @field:NotBlank(message = "O nome é obrigatório")
         @JsonProperty("name") val name: String,
-        @field:NotBlank(message = "A imagem é obrigatória")
-        @JsonProperty("image") val image: String,
+        @field:NotNull(message = "A imagem é obrigatória")
+        @JsonProperty("image") val image: Int,
         @JsonProperty("isChildProfile") val isChildProfile: Boolean
     )
 
-    data class RequestByToken(
-        @field:NotBlank(message = "O token é obrigatório")
-        @JsonProperty("token") val token: String,
+    data class RequestProfile (
+        @field:NotNull(message = "O id do perfil é obrigatório")
+        @JsonProperty("id") val id: Long,
         @field:NotBlank(message = "O nome é obrigatório")
         @JsonProperty("name") val name: String,
-        @JsonProperty("image") val image: String,
+        @field:NotNull(message = "A imagem é obrigatória")
+        @JsonProperty("image") val image: Int,
+        @JsonProperty("isChildProfile") val isChildProfile: Boolean
+    )
+
+    data class RequestName (
+        @field:NotNull(message = "O id do perfil é obrigatório")
+        @JsonProperty("id") val id: Long,
+        @field:NotBlank(message = "O nome é obrigatório")
+        @JsonProperty("name") val name: String
+    )
+
+    data class RequestImage (
+        @field:NotNull(message = "O id do perfil é obrigatório")
+        @JsonProperty("id") val id: Long,
+        @field:NotNull(message = "A imagem é obrigatória")
+        @JsonProperty("image") val image: Int
+    )
+
+    data class RequestIsChildProfile (
+        @field:NotNull(message = "O id do perfil é obrigatório")
+        @JsonProperty("id") val id: Long,
         @JsonProperty("isChildProfile") val isChildProfile: Boolean
     )
 
     data class Response (
         @JsonProperty("id") val id: Long,
         @JsonProperty("name") val name: String,
-        @JsonProperty("image") val image: String,
+        @JsonProperty("image") val image: Int,
         @JsonProperty("isChildProfile") val isChildProfile: Boolean,
         @JsonProperty("logged") val logged: Boolean
     )
-
 }
