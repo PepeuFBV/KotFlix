@@ -140,7 +140,7 @@ class MovieService @Autowired constructor(
     }
 
     // Método que retorna os 20 filmes com os maiores scores
-    fun findTop20MoviesByScore(token: UserDTO.RequestToken): List<MovieResponseDTO> {
+    fun findTop20MoviesByScore(number : Int,token: UserDTO.RequestToken): List<MovieResponseDTO> {
         // Verifies if the logged user is a child profile
         val isChildren = userService.isChildProfileLogged(token)
 
@@ -150,10 +150,10 @@ class MovieService @Autowired constructor(
             topMovies = topMovies.filter { movie -> movie.genre.contains(Genre.CHILDREN) }
         }
 
-        val movies = if (topMovies.size < 20) {
+        val movies = if (topMovies.size < number) {
             topMovies
         } else {
-            topMovies.take(20) // Retorna os 20 filmes com os maiores scores
+            topMovies.take(number) // Retorna os 20 filmes com os maiores scores
         }
 
         return movies.map { toMovieResponseDTO(it) }

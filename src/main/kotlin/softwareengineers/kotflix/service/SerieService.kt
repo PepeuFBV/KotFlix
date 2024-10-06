@@ -109,7 +109,7 @@ class SerieService @Autowired constructor(
     }
 
     // Método que retorna as 20 series com os maiores scores
-    fun findTop20SeriesByScore(token: UserDTO.RequestToken): List<SerieResponseDTO> {
+    fun findTop20SeriesByScore(number : Int, token: UserDTO.RequestToken): List<SerieResponseDTO> {
         // Verifies if the logged user is a child profile
         val isChildren = userService.isChildProfileLogged(token)
 
@@ -119,10 +119,10 @@ class SerieService @Autowired constructor(
             topSeries = topSeries.filter { serie -> serie.genre.contains(Genre.CHILDREN) }
         }
 
-        val series = if (topSeries.size < 20) {
+        val series = if (topSeries.size < number) {
             topSeries
         } else {
-            topSeries.take(20) // Retorna os 20 filmes com os maiores scores
+            topSeries.take(number) // Retorna os 20 filmes com os maiores scores
         }
 
         return series.map { toSerieResponseDTO(it) }

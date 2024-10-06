@@ -88,9 +88,10 @@ class MovieController @Autowired constructor(
     }
 
     // Método que busca os 20 filmes com os maiores scores
-    @GetMapping("/top20Movies/{token}")
-    fun findTop20MoviesByScore(@PathVariable token: UserDTO.RequestToken): ResponseEntity<List<MovieResponseDTO>> {
-        val movies = movieService.findTop20MoviesByScore(token)
+    @GetMapping("/topMovies/{number}/{token}")
+    fun findTop20MoviesByScore(@PathVariable number: Int,
+                               @PathVariable token: UserDTO.RequestToken): ResponseEntity<List<MovieResponseDTO>> {
+        val movies = movieService.findTop20MoviesByScore(number, token)
         return if (movies.isEmpty()) {
             ResponseEntity.status(HttpStatus.NOT_FOUND).body(emptyList())
         } else {
