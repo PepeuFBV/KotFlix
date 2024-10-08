@@ -26,9 +26,6 @@ data class User(
     var account: Account? = null,
 
     @Column
-    var token: String? = null,
-
-    @Column
     var tempCode: String? = null,
 
     @Column

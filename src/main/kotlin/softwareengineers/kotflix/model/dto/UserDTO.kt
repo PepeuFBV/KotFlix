@@ -3,6 +3,7 @@ package softwareengineers.kotflix.model.dto
 import jakarta.validation.constraints.Email
 import jakarta.validation.constraints.NotBlank
 import com.fasterxml.jackson.annotation.JsonProperty
+import java.time.Instant
 
 class UserDTO {
 
@@ -54,7 +55,6 @@ class UserDTO {
         @JsonProperty("id") val id: Long,
         @JsonProperty("email") var email: String,
         @JsonProperty("password") var password: String,
-        @JsonProperty("token") val token: String,
         @JsonProperty("tempCode") val tempCode: String,
         @JsonProperty("codeExpiration") val codeExpiration: String,
         @JsonProperty("hasConfirmedEmail") val hasConfirmedEmail: Boolean,
@@ -73,13 +73,12 @@ class UserDTO {
     )
 
     data class Token (
-        @JsonProperty("token") val token: String,
-        @JsonProperty("hasConfirmedEmail") val hasConfirmedEmail: Boolean,
-        @JsonProperty("hasConfirmedPayment") val hasConfirmedPayment: Boolean
-    )
-
-    data class TokenResponse (
-        @JsonProperty("token") val token: String
+        @JsonProperty("token") val token: String, // o valor do token
+        @JsonProperty("issuer") val issuer: String, // quem enviou
+        @JsonProperty("subject") val subject: String, // usuário
+        @JsonProperty("issuedAt") val issuedAt: String, // data de criação
+        @JsonProperty("expiresAt") val expiresAt: String, // data de expiração do token
+        @JsonProperty("claims") val claims: Map<String, Any> // claims personalizadas
     )
 
 }
