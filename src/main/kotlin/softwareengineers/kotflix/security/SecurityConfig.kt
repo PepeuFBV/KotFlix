@@ -21,6 +21,7 @@ import org.springframework.security.oauth2.jwt.NimbusJwtDecoder
 import org.springframework.security.oauth2.jwt.NimbusJwtEncoder
 import org.springframework.security.web.SecurityFilterChain
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter
+import softwareengineers.kotflix.model.entity.h2.Roles
 import java.security.interfaces.RSAPrivateKey
 import java.security.interfaces.RSAPublicKey
 
@@ -43,8 +44,9 @@ class SecurityConfig @Autowired constructor(
             .authorizeHttpRequests { authorize -> authorize
                 .requestMatchers(HttpMethod.POST, "/user/auth/register").permitAll()
                 .requestMatchers(HttpMethod.POST, "/user/auth/login").permitAll()
-                .requestMatchers(HttpMethod.GET, "/h2-console").permitAll()     // todo: debug only
-                .anyRequest().authenticated()
+                .requestMatchers(HttpMethod.POST, "/user/auth/confirm_code").permitAll()
+                .requestMatchers(HttpMethod.GET, "/h2-console").hasRole("ADMIN")     // todo: debug only
+                .anyRequest().permitAll()
             }
             .csrf { csrf -> csrf.disable() }
             .oauth2ResourceServer { oauth2 -> oauth2.jwt(Customizer.withDefaults()) }

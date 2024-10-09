@@ -35,5 +35,8 @@ data class User(
     var hasCofirmedEmail: Boolean? = false,
 
     @Column
-    var hasConfirmedPayment: Boolean? = false
+    var hasConfirmedPayment: Boolean? = false,
+
+    @Column
+    val role: String
 )

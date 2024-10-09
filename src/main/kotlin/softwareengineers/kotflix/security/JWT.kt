@@ -37,20 +37,19 @@ class JWT @Autowired constructor(
 
         // encapsula as claims personalizadas em jwtClaimsSet
         val jwtClaimsSet = JwtClaimsSet.builder()
-            .issuer("kotflix")
-            .subject(claims["email"].toString())
+            .issuer("http://localhost:8080/")
             .issuedAt(now)
             .expiresAt(expirationDate)
             .claim("customClaims", claims)
             .build()
 
         // gera o token assinado com a chave privada
-        val jwtValue = securityConfig.jwtEncoder().encode(JwtEncoderParameters.from(jwtClaimsSet)).tokenValue
+        val jwtValue = securityConfig.jwtEncoder().encode(JwtEncoderParameters.from(jwtClaimsSet))
 
         // mapeia as informações úteis
         return mapOf(
-            "token" to jwtValue,
-            "issuer" to jwtClaimsSet.issuer,
+            "token" to jwtValue.tokenValue,
+            "issuer" to jwtValue.issuer,
             "subject" to jwtClaimsSet.subject,
             "issuedAt" to jwtClaimsSet.issuedAt,
             "expiresAt" to jwtClaimsSet.expiresAt,

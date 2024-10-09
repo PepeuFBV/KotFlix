@@ -8,11 +8,11 @@ import java.time.Instant
 class UserDTO {
 
     data class Request (
-        @field:Email(message = "Email inválido")
-        @field:NotBlank(message = "O email é obrigatório")
+        @field:Email(message = "Invalid email")
+        @field:NotBlank(message = "Email is mandatory")
         var email: String,
 
-        @field:NotBlank(message = "A senha é obrigatória")
+        @field:NotBlank(message = "Password is mandatory")
         var password: String
     )
 
@@ -22,21 +22,21 @@ class UserDTO {
     )
 
     data class RequestCodeEmail (
-        @field:Email(message = "Email inválido")
-        @field:NotBlank(message = "O email é obrigatório")
+        @field:Email(message = "Invalid email")
+        @field:NotBlank(message = "Email is mandatory")
         var email: String,
         var code: Int
     )
 
     data class RequestEmail (
-        @field:Email(message = "Email inválido")
-        @field:NotBlank(message = "O email é obrigatório")
+        @field:Email(message = "Invalid email")
+        @field:NotBlank(message = "Email is mandatory")
         var email: String
     )
 
     data class RequestPayment (
         var token: String,
-        @field:NotBlank(message = "O método de pagamento é obrigatório")
+        @field:NotBlank(message = "Payment method is mandatory")
         var payment: String
     )
 
@@ -45,9 +45,9 @@ class UserDTO {
     )
 
     data class RequestChangePassword (
-        @field:NotBlank(message = "O token é obrigatório")
+        @field:NotBlank(message = "Token is mandatory")
         var token: String,
-        @field:NotBlank(message = "A senha é obrigatória")
+        @field:NotBlank(message = "Password is mandatory")
         var password: String
     )
 
