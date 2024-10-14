@@ -5,10 +5,6 @@ build/
 !**/src/main/**/build/
 !**/src/test/**/build/
 
-### Security ###
-application-secret.properties
-src/main/resources/app.key
-
 ### STS ###
 .apt_generated
 .classpath

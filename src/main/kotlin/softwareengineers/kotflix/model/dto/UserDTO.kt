@@ -1,9 +1,9 @@
 package softwareengineers.kotflix.model.dto
 
+import com.fasterxml.jackson.annotation.JsonProperty
 import jakarta.validation.constraints.Email
 import jakarta.validation.constraints.NotBlank
-import com.fasterxml.jackson.annotation.JsonProperty
-import java.time.Instant
+import jakarta.validation.constraints.Size
 
 class UserDTO {
 
@@ -16,39 +16,32 @@ class UserDTO {
         var password: String
     )
 
-    data class RequestCode (
-        var token: String,
-        var code: Int
+    // todo: remover, não será mais usado
+    data class RequestToken(
+        val token: String
     )
 
-    data class RequestCodeEmail (
-        @field:Email(message = "Invalid email")
-        @field:NotBlank(message = "Email is mandatory")
-        var email: String,
-        var code: Int
+    data class RequestCode (
+        @field:NotBlank(message = "Code is mandatory")
+        @field:Size(min = 6, max = 6, message = "Code must have 6 characters")
+        @JsonProperty("code") var code: String
     )
 
     data class RequestEmail (
         @field:Email(message = "Invalid email")
         @field:NotBlank(message = "Email is mandatory")
-        var email: String
+        @JsonProperty("email") var email: String
     )
 
     data class RequestPayment (
-        var token: String,
         @field:NotBlank(message = "Payment method is mandatory")
-        var payment: String
-    )
-
-    data class RequestToken (
-        @JsonProperty("token") val token: String
+        @JsonProperty("payment") var payment: String
     )
 
     data class RequestChangePassword (
-        @field:NotBlank(message = "Token is mandatory")
-        var token: String,
         @field:NotBlank(message = "Password is mandatory")
-        var password: String
+        @field:Size(min = 8, message = "Password must have at least 8 characters")
+        @JsonProperty("password") var password: String
     )
 
     data class DebugResponse (
@@ -66,10 +59,6 @@ class UserDTO {
         @JsonProperty("id") val id: Long,
         @JsonProperty("email") var email: String?,
         @JsonProperty("account") val account: AccountDTO.Response?
-    )
-
-    data class ResponseCode (
-        @JsonProperty("sentToEmail") val sentToEmail: Int
     )
 
     data class Token (
