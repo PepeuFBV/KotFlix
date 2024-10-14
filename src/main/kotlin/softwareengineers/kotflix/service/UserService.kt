@@ -1,8 +1,12 @@
 package softwareengineers.kotflix.service
 
-import org.springframework.security.crypto.password.PasswordEncoder
 import org.springframework.beans.factory.annotation.Autowired
+import org.springframework.context.annotation.Bean
 import org.springframework.http.HttpStatus
+import org.springframework.http.ResponseEntity
+import org.springframework.security.authentication.BadCredentialsException
+import org.springframework.security.core.userdetails.UserDetailsService
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder
 import org.springframework.stereotype.Service
 import org.springframework.web.server.ResponseStatusException
 import softwareengineers.kotflix.model.dto.AccountDTO
@@ -11,210 +15,157 @@ import softwareengineers.kotflix.model.dto.UserDTO
 import softwareengineers.kotflix.model.entity.h2.Account
 import softwareengineers.kotflix.model.entity.h2.User
 import softwareengineers.kotflix.repository.h2.UserRepository
+import softwareengineers.kotflix.security.JWT
 import softwareengineers.kotflix.utils.EmailService
-import java.time.LocalDateTime
-import java.time.format.DateTimeFormatter
 import java.security.SecureRandom
 import java.time.LocalDate
+import java.time.LocalDateTime
+import java.time.format.DateTimeFormatter
 
 @Service
 class UserService @Autowired constructor(
     private val repository: UserRepository,
-    private val accountService: AccountService,
     private val profileService: ProfileService,
-    private val passwordEncoder: PasswordEncoder,
+    private val jwtUtil: JWT,
     private val emailService: EmailService
-) {
+) : UserDetailsService {
 
-    fun register(request: UserDTO.Request): UserDTO.TokenResponse {
+    // implementação da interface UserDetailsService
+    override fun loadUserByUsername(email: String): User {
+        return repository.findByEmail(email) ?: throw NoSuchElementException("User does not exists")
+    }
+
+    fun authenticateAndGenerateToken(user: User): ResponseEntity<UserDTO.Token> {
+        val claims = mutableMapOf<String, Any>(
+            "hasConfirmedEmail" to user.hasConfirmedEmail!!,
+            "hasConfirmedPayment" to user.hasConfirmedPayment!!
+        )
+
+        val jwtDetails = jwtUtil.generateToken(user, claims).toMutableMap()
+
+        return ResponseEntity.ok(UserDTO.Token(
+            jwtDetails["token"].toString(),
+            jwtDetails["issuer"].toString(),
+            jwtDetails["subject"].toString(),
+            jwtDetails["issuedAt"].toString(),
+            jwtDetails["expiresAt"].toString(),
+            jwtDetails["claims"] as Map<String, Any>
+        ))
+    }
+
+    fun register(request: UserDTO.Request): ResponseEntity<UserDTO.Token> {
         // Check if an account with the same email already exists
         val existingUser = repository.findByEmail(request.email)
         if (existingUser != null) {
-            throw ResponseStatusException(HttpStatus.CONFLICT, "Já existe uma conta cadastrada com este email")
+            throw ResponseStatusException(HttpStatus.CONFLICT, "An account with this email already exists")
         }
 
         // Encrypt the password
-        val encryptedPassword = passwordEncoder.encode(request.password)
-
-        // Generate a token for the user
-        val token = generateUserToken()
+        val encryptedPassword = bCryptPasswordEncoder().encode(request.password)
 
         // Create a new user with the encrypted password
         val user = User(
             email = request.email,
-            password = encryptedPassword,
-            hasCofirmedEmail = false,
+            pass = encryptedPassword,
+            hasConfirmedEmail = false,
             hasConfirmedPayment = false,
-            token = token
+            roles = setOf<String>("USER")
         )
-
-        // Save the user in the database
-        val savedUser = repository.save(user)
 
         // Generate the current system date for account creation
         val currentDate = LocalDateTime.now().format(DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm:ss"))
 
-        // Create a new account associated with the saved user
+        // Create a new account associated with the user
+        user.account = Account(
+            creationDate = currentDate,
+            user = user
+        )
+
+        return authenticateAndGenerateToken(repository.save(user))
+    }
+
+    fun register(user: User) {
+        val encryptedPassword = bCryptPasswordEncoder().encode(user.pass)
+        user.pass = encryptedPassword
+        val currentDate = LocalDateTime.now().format(DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm:ss"))
         val account = Account(
             creationDate = currentDate,
-            user = savedUser
+            user = user
         )
-
-        // Save the account
-        val savedAccount = accountService.register(account)
-
-        // Assign the saved account to the user
-        savedUser.account = savedAccount
-
-        // Save the updated user with the associated account
-        val updatedUser = repository.save(savedUser)
-
-        // Map profiles to DTOs
-        val profilesDTO = savedAccount.profiles.map { profile ->
-            ProfileDTO.Response(
-                profile.id!!,
-                profile.name,
-                profile.image,
-                profile.isChildProfile,
-                profile.logged
-            )
-        }
-
-        return UserDTO.TokenResponse(
-            token
-        )
-    }
-
-    fun login(request: UserDTO.Request): UserDTO.Token {
-        // Check if the user exists
-        val user = repository.findByEmail(request.email) ?: throw ResponseStatusException(HttpStatus.NOT_FOUND, "Usuário inexistente")
-
-        // If the user hasnt confirmed payment, throw an exception
-        if (!passwordEncoder.matches(request.password, user.password)) {
-            throw ResponseStatusException(HttpStatus.UNAUTHORIZED, "Senha incorreta")
-        }
-
-        // Generate a new token for the user
-        user.token = generateUserToken()
+        user.account = account
         repository.save(user)
-
-        return UserDTO.Token(
-            token = user.token!!,
-            hasConfirmedEmail = user.hasCofirmedEmail!!,
-            hasConfirmedPayment = user.hasConfirmedPayment!!
-        )
     }
 
-    fun sendEmailCode(user: UserDTO.RequestToken): ResponseStatusException {
-        val usr = repository.findByToken(user.token) ?: throw ResponseStatusException(HttpStatus.NOT_FOUND, "Usuário inexistente")
+    fun login(request: UserDTO.Request): ResponseEntity<UserDTO.Token> {
+        // Check if the user exists
+        val user = repository.findByEmail(request.email) ?: throw ResponseStatusException(HttpStatus.NOT_FOUND, "User does not exists")
 
-        val generatedCode = generateSecureCode()
-        usr.tempCode = generatedCode
-        usr.codeExpiration = LocalDateTime.now().plusMinutes(15)
+        // Check if the password is correct
+        if (!bCryptPasswordEncoder().matches(request.password, user.password)) {
+            throw BadCredentialsException("Invalid email/password")
+        }
 
-        emailService.sendEmail(usr.email, "KotFlix - Código de Confirmação",
-            "Seu código de confirmação é $generatedCode e é válido por 15 minutos")
+        // If the user hasn't confirmed payment, throw an exception
+        if (!user.hasConfirmedPayment!!) {
+            throw ResponseStatusException(HttpStatus.UNAUTHORIZED, "Payment method not confirmed")
+        }
 
-        repository.save(usr)
-
-        return ResponseStatusException(HttpStatus.OK, "Código enviado com sucesso")
+        return authenticateAndGenerateToken(user)
     }
 
-    fun sendEmailCodeEmail(usr: UserDTO.RequestEmail): ResponseStatusException {
-        val user = repository.findByEmail(usr.email) ?: throw ResponseStatusException(HttpStatus.NOT_FOUND, "Usuário inexistente")
+    fun sendEmailCode(email: String): ResponseEntity<UserDTO.Token> {
+        val user = repository.findByEmail(email) ?: throw ResponseStatusException(HttpStatus.NOT_FOUND, "User does not exist")
 
         val generatedCode = generateSecureCode()
         user.tempCode = generatedCode
         user.codeExpiration = LocalDateTime.now().plusMinutes(15)
 
-        emailService.sendEmail(user.email, "KotFlix - Código de Confirmação",
-            "Seu código de confirmação é $generatedCode e é válido por 15 minutos")
+        emailService.sendEmail(user.email, "KotFlix - Confirmation Code",
+            "Your confirmation code is $generatedCode and is valid for 15 minutes")
 
-        repository.save(user)
-
-        return ResponseStatusException(HttpStatus.OK, "Código enviado com sucesso")
+        return authenticateAndGenerateToken(repository.save(user))
     }
 
-    fun confirmCode(data: UserDTO.RequestCode): UserDTO.Token {
-        val user = repository.findByToken(data.token) ?: throw ResponseStatusException(HttpStatus.NOT_FOUND, "Usuário inexistente")
+    fun confirmCode(email: String, code: String): ResponseEntity<UserDTO.Token> {
+        val user = repository.findByEmail(email) ?: throw ResponseStatusException(HttpStatus.NOT_FOUND, "User does not exists")
 
         val expirationDate = user.codeExpiration?.let { LocalDateTime.parse(it.format(DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm:ss")), DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm:ss")) }
 
         if (LocalDateTime.now().isAfter(expirationDate)) {
-            throw ResponseStatusException(HttpStatus.UNAUTHORIZED, "Código de confirmação expirado")
+            throw ResponseStatusException(HttpStatus.UNAUTHORIZED, "Confirmation code is expired")
         }
 
-        if (user.tempCode != data.code.toString()) {
-            throw ResponseStatusException(HttpStatus.UNAUTHORIZED, "Código de confirmação inválido")
+        if (user.tempCode != code) {
+            throw ResponseStatusException(HttpStatus.UNAUTHORIZED, "Confirmation code is invalid")
         }
 
-        user.hasCofirmedEmail = true
-        val savedUser = repository.save(user)
+        user.hasConfirmedEmail = true
 
-        return UserDTO.Token(
-            token = savedUser.token!!,
-            hasConfirmedEmail = savedUser.hasCofirmedEmail!!,
-            hasConfirmedPayment = savedUser.hasConfirmedPayment!!
-        )
+        return authenticateAndGenerateToken(repository.save(user))
     }
 
-    fun confirmCodeEmail(data: UserDTO.RequestCodeEmail): UserDTO.TokenResponse {
-        val user = repository.findByEmail(data.email) ?: throw ResponseStatusException(HttpStatus.NOT_FOUND, "Usuário inexistente")
-
-        val expirationDate = user.codeExpiration?.let { LocalDateTime.parse(it.format(DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm:ss")), DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm:ss")) }
-
-        if (LocalDateTime.now().isAfter(expirationDate)) {
-            throw ResponseStatusException(HttpStatus.UNAUTHORIZED, "Código de confirmação expirado")
-        }
-
-        if (user.tempCode != data.code.toString()) {
-            throw ResponseStatusException(HttpStatus.UNAUTHORIZED, "Código de confirmação inválido")
-        }
-
-        val savedUser = repository.save(user)
-
-        return UserDTO.TokenResponse(
-            savedUser.token!!
-        )
-    }
-
-    fun generateSecureCode(): String {
-        val random = SecureRandom()
-        val code = random.nextInt(900000) + 100000
-        return code.toString()
-    }
-
-    fun generateUserToken(): String {
-        val chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789!@#\$%^&*()-_=+[]{}|;:,.<>?/~`"
-        val random = SecureRandom()
-        return (1..10)
-            .map { chars[random.nextInt(chars.length)] }
-            .joinToString("")
-    }
-
-    fun findByEmail(email: UserDTO.RequestEmail): ResponseStatusException {
-        val user = repository.findByEmail(email.email) ?: throw ResponseStatusException(HttpStatus.NOT_FOUND, "Usuário inexistente")
-        return ResponseStatusException(HttpStatus.OK, "Usuário encontrado")
-    }
-
-    fun sendPayment(payment: UserDTO.RequestPayment): ResponseStatusException {
-        val user = repository.findByToken(payment.token) ?: throw ResponseStatusException(HttpStatus.NOT_FOUND, "Usuário inexistente")
+    fun sendPayment(email: String, payment: String): ResponseEntity<UserDTO.Token> {
+        val user = repository.findByEmail(email) ?: throw NoSuchElementException("User does not exists")
         user.hasConfirmedPayment = true
-        user.account!!.payment = payment.payment
-        repository.save(user)
-        return ResponseStatusException(HttpStatus.OK, "Método de pagamento confirmado com sucesso")
+        user.account!!.payment = payment
+        return authenticateAndGenerateToken(repository.save(user))
     }
 
-    fun changePassword(request: UserDTO.RequestChangePassword): ResponseStatusException {
-        val user = repository.findByToken(request.token) ?: throw ResponseStatusException(HttpStatus.NOT_FOUND, "Usuário inexistente")
-        user.password = passwordEncoder.encode(request.password)
-        repository.save(user)
-        return ResponseStatusException(HttpStatus.OK, "Senha alterada com sucesso")
+    fun changePassword(email: String, password: String): ResponseEntity<UserDTO.Token> {
+        val user = repository.findByEmail(email) ?: throw NoSuchElementException("User does not exists")
+        user.pass = bCryptPasswordEncoder().encode(password)
+        return authenticateAndGenerateToken(repository.save(user))
+    }
+
+    private fun generateSecureCode(): String {
+        val secureRandom = SecureRandom()
+        val code = secureRandom.nextInt(999999)
+        return String.format("%06d", code)
     }
 
     fun get(id: Long): UserDTO.Response {
         val user = repository.findById(id).orElseThrow {
-            ResponseStatusException(HttpStatus.NOT_FOUND, "Usuário inexistente")
+            NoSuchElementException("User does not exists")
         }
 
         val account = user.account!!
@@ -240,14 +191,14 @@ class UserService @Autowired constructor(
         )
     }
 
-    fun getByToken(request: UserDTO.RequestToken): UserDTO.Response {
-        val user = repository.findByToken(request.token) ?: throw ResponseStatusException(HttpStatus.NOT_FOUND, "Usuário inexistente")
+    fun getByEmail(request: UserDTO.RequestEmail): ResponseEntity<UserDTO.DebugResponse> {
+        val user = repository.findByEmail(request.email) ?: throw NoSuchElementException("User does not exists")
 
-        val account = user.account ?: throw ResponseStatusException(HttpStatus.NOT_FOUND, "Account inexistente")
-        val userId = account.user?.id ?: throw ResponseStatusException(HttpStatus.NOT_FOUND, "User ID inexistente na Account")
-        val payment = account.payment ?: throw ResponseStatusException(HttpStatus.NOT_FOUND, "Payment inexistente na Account")
+        val account = user.account ?: throw NoSuchElementException("Account does not exists")
+        val userId = account.user.id ?: throw NoSuchElementException("User ID does not exists")
+        account.payment ?: throw NoSuchElementException("Payment is not defined")
 
-        val profiles = account.profiles?.map { profile ->
+        val profiles = account.profiles.map { profile ->
             ProfileDTO.Response(
                 profile.id!!,
                 profile.name,
@@ -255,19 +206,30 @@ class UserService @Autowired constructor(
                 profile.isChildProfile,
                 profile.logged
             )
-        } ?: emptyList()
+        }
 
-        return UserDTO.Response(
-            user.id!!,
-            user.email,
-            AccountDTO.Response(
+        return ResponseEntity.ok(
+            UserDTO.DebugResponse(
                 userId,
-                account.creationDate,
-                formatLocalDate(account.expirationDate),
-                payment,
-                profiles
+                user.email,
+                user.pass,
+                user.tempCode ?: "",
+                user.codeExpiration?.format(DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm:ss")) ?: "",
+                user.hasConfirmedEmail == true,
+                user.hasConfirmedPayment == true,
+                AccountDTO.Response(
+                    account.user.id!!,
+                    account.creationDate,
+                    formatLocalDate(account.expirationDate),
+                    account.payment!!,
+                    profiles
+                )
             )
         )
+    }
+
+    fun getByEmail(email: String): User? {
+        return repository.findByEmail(email)
     }
 
     // returns all users with their respective id, email and account
@@ -276,12 +238,11 @@ class UserService @Autowired constructor(
             UserDTO.DebugResponse(
                 user.id!!,
                 user.email,
-                user.password,
-                user.token?: "", // atribute always exists
-                user.tempCode?: "", // atribute always exists
-                user.codeExpiration?.format(DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm:ss"))?: "", // atribute always exists
-                user.hasCofirmedEmail?: false, // atribute always exists
-                user.hasConfirmedPayment?: false, // atribute always exists
+                user.pass,
+                user.tempCode ?: "",
+                user.codeExpiration?.format(DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm:ss")) ?: "",
+                user.hasConfirmedEmail == true,
+                user.hasConfirmedPayment == true,
                 AccountDTO.Response(
                     user.account!!.user.id!!,
                     user.account!!.creationDate,
@@ -301,45 +262,16 @@ class UserService @Autowired constructor(
         }
     }
 
-    fun getDataByToken(user: UserDTO.RequestToken): UserDTO.DebugResponse {
-        val usr = repository.findByToken(user.token) ?: throw ResponseStatusException(HttpStatus.NOT_FOUND, "Usuário inexistente")
-        return UserDTO.DebugResponse(
-            usr.id!!,
-            usr.email,
-            usr.password,
-            usr.token!!,
-            usr.tempCode!!,
-            usr.codeExpiration?.format(DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm:ss"))!!,
-            usr.hasCofirmedEmail!!,
-            usr.hasConfirmedPayment!!,
-            AccountDTO.Response(
-                usr.account!!.user.id!!,
-                usr.account!!.creationDate,
-                formatLocalDate(usr.account!!.expirationDate),
-                usr.account!!.payment!!,
-                usr.account!!.profiles.map { profile ->
-                    ProfileDTO.Response(
-                        profile.id!!,
-                        profile.name,
-                        profile.image,
-                        profile.isChildProfile,
-                        profile.logged
-                    )
-                }
-            )
-        )
-    }
-
     fun delete(id: Long) {
         repository.findById(id).orElseThrow {
-            ResponseStatusException(HttpStatus.NOT_FOUND, "Usuário inexistente")
+            NoSuchElementException("User does not exists")
         }
         repository.deleteById(id)
     }
 
     fun update(id: Long, userAtt: UserDTO.Request): UserDTO.Response {
         val user = repository.findById(id).orElseThrow {
-            ResponseStatusException(HttpStatus.NOT_FOUND, "Usuário inexistente")
+            NoSuchElementException("User does not exists")
         }
 
         user.email = userAtt.email
@@ -369,15 +301,20 @@ class UserService @Autowired constructor(
 
     // Método que verifica se o perfil logado é de criança
     // Busca a conta através do token do usuário
-    fun isChildProfileLogged(request: UserDTO.RequestToken): Boolean {
+    fun isChildProfileLogged(email: String): Boolean {
         // Busca o usuário através do token
-        val user = repository.findByToken(request.token) ?: throw ResponseStatusException(HttpStatus.NOT_FOUND, "Usuário inexistente")
+        val user = repository.findByEmail(email) ?: throw NoSuchElementException("User does not exists")
 
         // Checa se o usuário tem uma conta associada
-        val account = user.account ?: throw ResponseStatusException(HttpStatus.NOT_FOUND, "Account inexistente")
+        val account = user.account ?: throw NoSuchElementException("Account does not exists")
 
         // Checa se o perfil logado é de criança
         return profileService.findLoggedProfile(account.id!!).isChildProfile
+    }
+
+    // todo: remover sobrecarga e modificar controller e service de movie
+    fun isChildProfileLogged(token: UserDTO.RequestToken): Boolean {
+        return true
     }
 
     // Métodos apenas para formatar as datas e deixar no formato dia/mês/ano
@@ -385,5 +322,14 @@ class UserService @Autowired constructor(
     fun formatLocalDate(date: LocalDate): String {
         val formatter = DateTimeFormatter.ofPattern("dd/MM/yyyy")
         return date.format(formatter)
+    }
+
+    @Bean
+    fun bCryptPasswordEncoder(): BCryptPasswordEncoder {
+        return BCryptPasswordEncoder()
+    }
+
+    fun jwtUtil(): JWT {
+        return jwtUtil
     }
 }

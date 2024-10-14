@@ -1,60 +1,53 @@
 package softwareengineers.kotflix.model.dto
 
+import com.fasterxml.jackson.annotation.JsonProperty
 import jakarta.validation.constraints.Email
 import jakarta.validation.constraints.NotBlank
-import com.fasterxml.jackson.annotation.JsonProperty
+import jakarta.validation.constraints.Size
 
 class UserDTO {
 
     data class Request (
-        @field:Email(message = "Email inválido")
-        @field:NotBlank(message = "O email é obrigatório")
+        @field:Email(message = "Invalid email")
+        @field:NotBlank(message = "Email is mandatory")
         var email: String,
 
-        @field:NotBlank(message = "A senha é obrigatória")
+        @field:NotBlank(message = "Password is mandatory")
         var password: String
+    )
+
+    // todo: remover, não será mais usado
+    data class RequestToken(
+        val token: String
     )
 
     data class RequestCode (
-        var token: String,
-        var code: Int
-    )
-
-    data class RequestCodeEmail (
-        @field:Email(message = "Email inválido")
-        @field:NotBlank(message = "O email é obrigatório")
-        var email: String,
-        var code: Int
+        @field:NotBlank(message = "Code is mandatory")
+        @field:Size(min = 6, max = 6, message = "Code must have 6 characters")
+        @JsonProperty("code") var code: String
     )
 
     data class RequestEmail (
-        @field:Email(message = "Email inválido")
-        @field:NotBlank(message = "O email é obrigatório")
-        var email: String
+        @field:Email(message = "Invalid email")
+        @field:NotBlank(message = "Email is mandatory")
+        @JsonProperty("email") var email: String
     )
 
     data class RequestPayment (
-        var token: String,
-        @field:NotBlank(message = "O método de pagamento é obrigatório")
-        var payment: String
-    )
-
-    data class RequestToken (
-        @JsonProperty("token") val token: String
+        @field:NotBlank(message = "Payment method is mandatory")
+        @JsonProperty("payment") var payment: String
     )
 
     data class RequestChangePassword (
-        @field:NotBlank(message = "O token é obrigatório")
-        var token: String,
-        @field:NotBlank(message = "A senha é obrigatória")
-        var password: String
+        @field:NotBlank(message = "Password is mandatory")
+        @field:Size(min = 8, message = "Password must have at least 8 characters")
+        @JsonProperty("password") var password: String
     )
 
     data class DebugResponse (
         @JsonProperty("id") val id: Long,
         @JsonProperty("email") var email: String,
         @JsonProperty("password") var password: String,
-        @JsonProperty("token") val token: String,
         @JsonProperty("tempCode") val tempCode: String,
         @JsonProperty("codeExpiration") val codeExpiration: String,
         @JsonProperty("hasConfirmedEmail") val hasConfirmedEmail: Boolean,
@@ -68,18 +61,13 @@ class UserDTO {
         @JsonProperty("account") val account: AccountDTO.Response?
     )
 
-    data class ResponseCode (
-        @JsonProperty("sentToEmail") val sentToEmail: Int
-    )
-
     data class Token (
-        @JsonProperty("token") val token: String,
-        @JsonProperty("hasConfirmedEmail") val hasConfirmedEmail: Boolean,
-        @JsonProperty("hasConfirmedPayment") val hasConfirmedPayment: Boolean
-    )
-
-    data class TokenResponse (
-        @JsonProperty("token") val token: String
+        @JsonProperty("token") val token: String, // o valor do token
+        @JsonProperty("issuer") val issuer: String, // quem enviou
+        @JsonProperty("subject") val subject: String, // usuário
+        @JsonProperty("issuedAt") val issuedAt: String, // data de criação
+        @JsonProperty("expiresAt") val expiresAt: String, // data de expiração do token
+        @JsonProperty("claims") val claims: Map<String, Any> // claims personalizadas
     )
 
 }

@@ -21,7 +21,7 @@ class MovieController @Autowired constructor(
     // The class GlobalExceptionHandler is responsible for handling all exceptions that can be thrown in this controller
     // (IllegalArgumentException)
     // Search movies by title with regex functions
-    @GetMapping("/title/{title}/{token}")
+    @GetMapping("/title/{title}")
     fun findByTitle(@PathVariable title: String,
                     @PathVariable token : UserDTO.RequestToken): ResponseEntity<List<MovieResponseDTO>> {
         if (title.isBlank()) { // Verifica se o título é vazio
