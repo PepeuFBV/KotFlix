@@ -136,7 +136,7 @@ class AccountService @Autowired constructor(
     // -----------------------------------------------------------------------------------------------------------------
 
     // Converte uma entidade Account para um AccountDTO.Response
-    private fun toAccountResponseDTO(account: Account): AccountDTO.Response {
+    fun toAccountResponseDTO(account: Account): AccountDTO.Response {
         return AccountDTO.Response(
             id = account.id ?: throw IllegalArgumentException("ID do perfil não pode ser nulo"),
             creationDate = account.creationDate,

@@ -7,8 +7,7 @@ import jakarta.validation.constraints.NotNull
 class ProfileDTO {
 
     data class Request (
-        @field:NotNull(message = "A conta é obrigatória")
-        @JsonProperty("accountId") val accountId: Long,
+        var accountId: Long,
         @field:NotBlank(message = "O nome é obrigatório")
         @JsonProperty("name") val name: String,
         @field:NotNull(message = "A imagem é obrigatória")

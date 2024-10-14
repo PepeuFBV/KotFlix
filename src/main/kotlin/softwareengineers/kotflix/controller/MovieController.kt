@@ -4,6 +4,8 @@ import org.bson.types.ObjectId
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.http.HttpStatus
 import org.springframework.http.ResponseEntity
+import org.springframework.security.core.annotation.AuthenticationPrincipal
+import org.springframework.security.oauth2.jwt.Jwt
 import org.springframework.web.bind.annotation.*
 import softwareengineers.kotflix.model.dto.MovieResponseDTO
 import softwareengineers.kotflix.model.dto.UserDTO
@@ -13,7 +15,7 @@ import java.time.format.DateTimeParseException
 
 @CrossOrigin(origins=["*"])
 @RestController
-@RequestMapping("/api/movies")
+@RequestMapping("/movies")
 class MovieController @Autowired constructor(
     private val movieService: MovieService,
 ) {
@@ -127,9 +129,9 @@ class MovieController @Autowired constructor(
         }
     }
 
-    @GetMapping("/random/{token}")
-    fun getRandom(@PathVariable token: UserDTO.RequestToken): ResponseEntity<MovieResponseDTO> {
-        val movie = movieService.getRandomMovie(token)
+    @GetMapping("/random")
+    fun getRandom(@AuthenticationPrincipal jwt: Jwt): ResponseEntity<MovieResponseDTO> {
+        val movie = movieService.getRandomMovie(jwt.subject)
         return ResponseEntity.ok(movie)
     }
 

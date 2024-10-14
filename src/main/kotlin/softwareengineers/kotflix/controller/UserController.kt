@@ -10,6 +10,8 @@ import org.springframework.security.oauth2.jwt.Jwt
 import org.springframework.transaction.annotation.Transactional
 import org.springframework.web.bind.annotation.*
 import org.springframework.web.server.ResponseStatusException
+import softwareengineers.kotflix.model.dto.AccountDTO
+import softwareengineers.kotflix.model.dto.ProfileDTO
 import softwareengineers.kotflix.model.dto.UserDTO
 import softwareengineers.kotflix.model.entity.h2.Roles
 import softwareengineers.kotflix.model.entity.h2.User
@@ -74,8 +76,20 @@ class UserController @Autowired constructor(
         return service.changePassword(jwt.subject, request.password)
     }
 
+    @GetMapping("/settings")
+    @ResponseStatus(HttpStatus.OK)
+    fun getUserSettings(@AuthenticationPrincipal jwt: Jwt): ResponseEntity<AccountDTO.Response> {
+        return ResponseEntity.ok(service.getUserSettings(jwt.subject))
+    }
+
+    @GetMapping("/get_all_profiles")
+    @ResponseStatus(HttpStatus.OK)
+    fun getAllProfiles(@AuthenticationPrincipal jwt: Jwt): ResponseEntity<List<ProfileDTO.Response>> {
+        return ResponseEntity.ok(service.getAllProfiles(jwt.subject))
+    }
+
     // Checks if the user is logged in as a child profile
-    @GetMapping("/auth/is_child_profile_logged")
+    @GetMapping("/settings/is_child_profile_logged")
     @ResponseStatus(HttpStatus.OK)
     fun isChildProfileLogged(@AuthenticationPrincipal jwt: Jwt): ResponseEntity<Boolean> {
         return ResponseEntity.ok(service.isChildProfileLogged(jwt.subject))

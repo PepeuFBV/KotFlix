@@ -160,14 +160,14 @@ class MovieService @Autowired constructor(
     }
 
     // Método que retorna um filme aleatório
-    fun getRandomMovie(token: UserDTO.RequestToken): MovieResponseDTO? {
+    fun getRandomMovie(email: String): MovieResponseDTO? {
         // Verifies if the logged user is a child profile
-        val isChildren = userService.isChildProfileLogged(token)
+        val isChildren = userService.isChildProfileLogged(email)
 
-        // If the user is a child profile, the search will be filtered by the 'children' genre
+        // If the user is a child profile, the search will be filtee 'children' genrered by th
         if (isChildren) {
             val movies = repository.findRandomChildrenMovie()
-            return  movies?.let { toMovieResponseDTO(it) }
+            return movies?.let { toMovieResponseDTO(it) }
         }
 
         val randomMovie = repository.findRandomMovie()

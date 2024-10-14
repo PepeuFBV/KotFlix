@@ -7,6 +7,9 @@ import org.springframework.web.bind.annotation.*
 import softwareengineers.kotflix.model.dto.ProfileDTO
 import softwareengineers.kotflix.service.ProfileService
 import org.springframework.beans.factory.annotation.Autowired
+import org.springframework.security.core.annotation.AuthenticationPrincipal
+import org.springframework.security.oauth2.jwt.Jwt
+import softwareengineers.kotflix.service.UserService
 import java.lang.IllegalArgumentException
 import java.util.NoSuchElementException
 
@@ -14,18 +17,23 @@ import java.util.NoSuchElementException
 @RestController
 @RequestMapping("/profiles")
 class ProfileController @Autowired constructor(
-    private val profileService: ProfileService
+    private val profileService: ProfileService,
+    private val userService: UserService
 ) {
-    // Cria um novo perfil, recebe (accountId, nome, imagem, isChildProfile) no body
-    @PostMapping
-    fun createProfile(@Valid @RequestBody request: ProfileDTO.Request): ResponseEntity<ProfileDTO.Response> {
+    // Cria um novo perfil, recebe (nome, imagem, isChildProfile) no body
+    @PostMapping("/create")
+    fun createProfile(
+        @AuthenticationPrincipal jwt: Jwt,
+        @Valid @RequestBody request: ProfileDTO.Request
+    ): ResponseEntity<ProfileDTO.Response> {
+        request.accountId = getAccountId(jwt.subject)
         return try {
             val profileResponse = profileService.saveProfile(request)
             ResponseEntity.status(HttpStatus.CREATED).body(profileResponse)
         } catch (e: IllegalArgumentException) {
-            ResponseEntity.badRequest().body(null) // Retorna erro 400 se houver problemas com o request
+            ResponseEntity.badRequest().body(null)
         } catch (e: NoSuchElementException) {
-            ResponseEntity.status(HttpStatus.NOT_FOUND).body(null) // Retorna erro 404 se a conta não for encontrada
+            ResponseEntity.status(HttpStatus.NOT_FOUND).body(null)
         }
     }
 
@@ -111,7 +119,7 @@ class ProfileController @Autowired constructor(
     }
 
     // Atualiza o campo isChildProfile de um perfil, recebe (id, isChildProfile) no body
-    @PutMapping("/isChildProfile")
+    @PutMapping("/is_child_profile")
     fun updateIsChildProfileById(
         @Valid @RequestBody request: ProfileDTO.RequestIsChildProfile
     ): ResponseEntity<ProfileDTO.Response> {
@@ -126,10 +134,12 @@ class ProfileController @Autowired constructor(
     }
 
     // Obtém todos os perfis que não estão logados de uma conta
-    @GetMapping("/account/not-logged/{accountId}")
-    fun findProfilesNotLogged(@PathVariable accountId: Long): ResponseEntity<List<ProfileDTO.Response>> {
+    @GetMapping("/not_logged")
+    fun findProfilesNotLogged(
+        @AuthenticationPrincipal jwt: Jwt
+    ): ResponseEntity<List<ProfileDTO.Response>> {
         return try {
-            val profilesResponse = profileService.findNotLoggedProfiles(accountId)
+            val profilesResponse = profileService.findNotLoggedProfiles(getAccountId(jwt.subject))
             ResponseEntity.ok(profilesResponse)
         } catch (e: NoSuchElementException) {
             ResponseEntity.status(HttpStatus.NOT_FOUND).body(emptyList()) // Retorna erro 404 se nenhum perfil for encontrado
@@ -137,10 +147,12 @@ class ProfileController @Autowired constructor(
     }
 
     // Encontra um perfil logado de uma conta
-    @GetMapping("/account/logged/{accountId}")
-    fun findLoggedProfile(@PathVariable accountId: Long): ResponseEntity<ProfileDTO.Response> {
+    @GetMapping("/logged")
+    fun findLoggedProfile(
+        @AuthenticationPrincipal jwt: Jwt
+    ): ResponseEntity<ProfileDTO.Response> {
         return try {
-            val profileResponse = profileService.findLoggedProfile(accountId)
+            val profileResponse = profileService.findLoggedProfile(getAccountId(jwt.subject))
             ResponseEntity.ok(profileResponse)
         } catch (e: NoSuchElementException) {
             ResponseEntity.status(HttpStatus.NOT_FOUND).body(null) // Retorna erro 404 se nenhum perfil for encontrado
@@ -149,12 +161,21 @@ class ProfileController @Autowired constructor(
 
     // Obtém todos os perfis de uma conta
     @GetMapping("/account/{accountId}")
-    fun findProfilesByAccountId(@PathVariable accountId: Long): ResponseEntity<List<ProfileDTO.Response>> {
+    fun findProfilesByAccountId(
+        @AuthenticationPrincipal jwt: Jwt
+    ): ResponseEntity<List<ProfileDTO.Response>> {
         return try {
-            val profilesResponse = profileService.findProfilesByAccountId(accountId)
+            val profilesResponse = profileService.findProfilesByAccountId(getAccountId(jwt.subject))
             ResponseEntity.ok(profilesResponse)
         } catch (e: NoSuchElementException) {
             ResponseEntity.status(HttpStatus.NOT_FOUND).body(emptyList()) // Retorna erro 404 se nenhum perfil for encontrado
         }
+    }
+
+    // Método auxiliar que obtém o id da conta do usuário logado
+    private fun getAccountId(email: String): Long {
+        val user = userService.loadUserByUsername(email)
+        val account = user.account ?: throw IllegalStateException()
+        return account.id!!
     }
 }

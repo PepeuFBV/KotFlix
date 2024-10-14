@@ -25,6 +25,7 @@ import java.time.format.DateTimeFormatter
 @Service
 class UserService @Autowired constructor(
     private val repository: UserRepository,
+    private val accountService: AccountService,
     private val profileService: ProfileService,
     private val jwtUtil: JWT,
     private val emailService: EmailService
@@ -105,10 +106,11 @@ class UserService @Autowired constructor(
             throw BadCredentialsException("Invalid email/password")
         }
 
+        // If the user hasn't confirmed email, throw an exception
+        if (!user.hasConfirmedEmail!!) throw ResponseStatusException(HttpStatus.UNAUTHORIZED, "Email not confirmed")
+
         // If the user hasn't confirmed payment, throw an exception
-        if (!user.hasConfirmedPayment!!) {
-            throw ResponseStatusException(HttpStatus.UNAUTHORIZED, "Payment method not confirmed")
-        }
+        if (!user.hasConfirmedPayment!!) throw ResponseStatusException(HttpStatus.UNAUTHORIZED, "Payment method not confirmed")
 
         return authenticateAndGenerateToken(user)
     }
@@ -230,6 +232,17 @@ class UserService @Autowired constructor(
 
     fun getByEmail(email: String): User? {
         return repository.findByEmail(email)
+    }
+
+    fun getUserSettings(email: String): AccountDTO.Response {
+        val user = loadUserByUsername(email)
+        val account = user.account ?: throw IllegalStateException()
+        return accountService.toAccountResponseDTO(account)
+    }
+
+    fun getAllProfiles(email: String): List<ProfileDTO.Response> {
+        val accountDto = getUserSettings(email)
+        return accountDto.profiles
     }
 
     // returns all users with their respective id, email and account
