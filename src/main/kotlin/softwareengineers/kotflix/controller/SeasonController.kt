@@ -10,7 +10,7 @@ import softwareengineers.kotflix.service.SeasonService
 
 @CrossOrigin(origins=["*"])
 @RestController
-@RequestMapping("/api/seasons")
+@RequestMapping("/seasons")
 class SeasonController @Autowired constructor(
     private val seasonService: SeasonService
 ) {

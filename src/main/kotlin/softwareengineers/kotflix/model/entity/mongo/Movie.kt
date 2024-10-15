@@ -13,6 +13,9 @@ data class Movie(
     @Id
     var id: ObjectId? = null, // mongo gerá automáticamente o id quando você inserir, não precisa se preocupar
 
+    @field:NotBlank(message = "O filme é necessário ter um id válido!")
+    var modelId: Long, // Id do filme no dataset
+
     @field:NotBlank(message = "O filme é necessário ter um nome válido!")
     var title: String,
 
@@ -20,7 +23,7 @@ data class Movie(
     var description: String,
 
     @field:NotNull(message = "Defina pelo menos um gênero para o filme")
-    var genre: List<Genre> = emptyList(),
+    var genre: List<String> = emptyList(),
 
     @field:NotNull(message = "É necessário informar a data de lançamento do filme!")
     @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "dd/MM/yyyy")

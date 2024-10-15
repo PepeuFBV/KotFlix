@@ -17,15 +17,12 @@ class MovieService @Autowired constructor(
     private val userService: UserService
 ) {
     // Uma opção para refatorar esse código seria criar um campo privado para armazenar o valor de "Genre.CHILDREN"
-    // Toda vida que algum método dessa classe fosse chamado, seria injetado pelo spring o valor do campo isChildProfile
+    // Toda vida que algum metodo dessa classe fosse chamado, seria injetado pelo spring o valor do campo isChildProfile
     // Da conta logada, então, não precisaria repetir o código em todos os métodos, mas a única vantagem seria essa mesma
-    // Já que o método para verificar o perfil logado continuariaa sendo chamado toda vida que entrasse aqui.
+    // Já que o metodo para verificar o perfil logado continuariaa sendo chamado toda vida que entrasse aqui.
 
-    fun findMoviesByTitle(title: String, token: UserDTO.RequestToken): List<MovieResponseDTO> {
+    fun findMoviesByTitle(title: String, isChildren: Boolean): List<MovieResponseDTO> {
         require(title.isNotBlank()) { "O título do filme não pode estar em branco." }
-
-        // Verifies if the logged user is a child profile
-        val isChildren = userService.isChildProfileLogged(token)
 
         // If the user is a child profile, the search will be filtered by the 'children' genre
         if (isChildren) {
@@ -37,33 +34,22 @@ class MovieService @Autowired constructor(
         return movies.map { toMovieResponseDTO(it) }
     }
 
-    fun findMoviesByGenre(genreStrings: List<String>, token: UserDTO.RequestToken): List<MovieResponseDTO> {
+    fun findMoviesByGenre(genreStrings: List<String>, isChildren: Boolean): List<MovieResponseDTO> {
         require(genreStrings.isNotEmpty()) { "Forneça pelo menos um gênero." }
-
-        // Converts the list of strings to a list of enums using Enum.entries
-        val genres = genreStrings.mapNotNull { genreString ->
-            Genre.entries.find { it.name == genreString }
-        }
-
-        // Verifies if the logged user is a child profile
-        val isChildren = userService.isChildProfileLogged(token)
 
         // If the user is a child profile, the search will be filtered by the 'children' genre
         if (isChildren) {
-            val movies = repository.findByGenreAndChildren(genres)
+            val movies = repository.findByGenreAndChildren(genreStrings)
             return movies.map { toMovieResponseDTO(it) }
         }
 
-        val movies = repository.findByGenre(genres)
+        val movies = repository.findByGenre(genreStrings)
 
         return movies.map { toMovieResponseDTO(it) }
     }
 
-    fun findMoviesByReleaseYear(releaseDate: LocalDate, token: UserDTO.RequestToken): List<MovieResponseDTO> {
+    fun findMoviesByReleaseYear(releaseDate: LocalDate, isChildren: Boolean): List<MovieResponseDTO> {
         require(releaseDate <= LocalDate.now()) { "A data de lançamento não pode ser no futuro." }
-
-        // Verifies if the logged user is a child profile
-        val isChildren = userService.isChildProfileLogged(token)
 
         // If the user is a child profile, the search will be filtered by the 'children' genre
         if (isChildren) {
@@ -76,13 +62,10 @@ class MovieService @Autowired constructor(
     }
 
     // Metodo para buscar os filmes mais recentes, tipo, os filmes que foram lancados recentemente
-    // Método deve usar a data de lançamento para buscar os filmes mais recentes
+    // Metodo deve usar a data de lançamento para buscar os filmes mais recentes
     // E buscar os filmes, por exemplo, dos últimos 5 anos
-    fun findRecentMovies(token: UserDTO.RequestToken): List<MovieResponseDTO> {
+    fun findRecentMovies(isChildren: Boolean): List<MovieResponseDTO> {
         val twoYearsAgo = LocalDate.now().minusYears(5)
-
-        // Verifies if the logged user is a child profile
-        val isChildren = userService.isChildProfileLogged(token)
 
         // If the user is a child profile, the search will be filtered by the 'children' genre
         if (isChildren) {
@@ -98,6 +81,11 @@ class MovieService @Autowired constructor(
         return repository.findById(id) // Returns an Optional<Movie>
             .map { toMovieResponseDTO(it) }
             .orElse(null)
+    }
+
+    fun findMovieByModelId(id: Long): MovieResponseDTO? {
+        val movie = repository.findByModelId(id) ?: throw NoSuchElementException("Movie with id = ${id} not found")
+        return toMovieResponseDTO(movie) // Returns an Optional<Movie>
     }
 
     fun saveMovie(movie: Movie): MovieResponseDTO { // user won't be able to save movies
@@ -125,10 +113,7 @@ class MovieService @Autowired constructor(
         return toMovieResponseDTO(savedMovie)
     }
 
-    fun findAllMovies(token: UserDTO.RequestToken): List<MovieResponseDTO> {
-        // Verifies if the logged user is a child profile
-        val isChildren = userService.isChildProfileLogged(token)
-
+    fun findAllMovies(isChildren: Boolean): List<MovieResponseDTO> {
         // If the user is a child profile, the search will be filtered by the 'children' genre
         if (isChildren) {
             val movies = repository.findByChildrenGenre()
@@ -139,15 +124,17 @@ class MovieService @Autowired constructor(
         return movies.map { toMovieResponseDTO(it) }
     }
 
-    // Método que retorna os 20 filmes com os maiores scores
-    fun findTopMoviesByScore(number : Int,token: UserDTO.RequestToken): List<MovieResponseDTO> {
-        // Verifies if the logged user is a child profile
-        val isChildren = userService.isChildProfileLogged(token)
+    fun findAllMovies(): List<MovieResponseDTO> {
+        val movies = repository.findAll()
+        return movies.map { toMovieResponseDTO(it) }
+    }
 
+    // Metodo que retorna os 20 filmes com os maiores scores
+    fun findTopMoviesByScore(number : Int, isChildren: Boolean): List<MovieResponseDTO> {
         var topMovies = repository.findTop20MoviesByScore()
 
         if (isChildren) {
-            topMovies = topMovies.filter { movie -> movie.genre.contains(Genre.CHILDREN) }
+            topMovies = topMovies.filter { movie -> movie.genre.contains("Children") }
         }
 
         val movies = if (topMovies.size < number) {
@@ -159,7 +146,7 @@ class MovieService @Autowired constructor(
         return movies.map { toMovieResponseDTO(it) }
     }
 
-    // Método que retorna um filme aleatório
+    // Metodo que retorna um filme aleatório
     fun getRandomMovie(email: String): MovieResponseDTO? {
         // Verifies if the logged user is a child profile
         val isChildren = userService.isChildProfileLogged(email)
@@ -189,11 +176,12 @@ class MovieService @Autowired constructor(
 
     // Dedicated function for converting the entity to a DTO
     fun toMovieResponseDTO(movie: Movie): MovieResponseDTO {
-        return MovieResponseDTO(
+        val response = MovieResponseDTO(
             id = movie.id?.toHexString() ?: "",                 // Converts ObjectId to String
+            modelId = movie.modelId,
             title = movie.title,
             description = movie.description,
-            genre = movie.genre.map { it.name },                // Converts the list of enums to a list of strings
+            genre = movie.genre,                // Converts the list of enums to a list of strings
             releaseDate = movie.releaseDate.format(DateTimeFormatter.ofPattern("dd/MM/yyyy")),
             duration = movie.duration,
             rating = movie.rating,
@@ -204,17 +192,18 @@ class MovieService @Autowired constructor(
             videoUrl = movie.videoUrl ?: "",
             imageUrl = movie.imageUrl ?: ""
         )
+
+        return response
     }
 
     // todo: fix this method (no error handling)
     fun saveAllMovies(movies: List<MovieResponseDTO>) {
         movies.forEach { movie ->
             val movieEntity = Movie(
+                modelId = movie.modelId,
                 title = movie.title,
                 description = movie.description,
-                genre = movie.genre.mapNotNull { genreString ->
-                    Genre.entries.find { it.name == genreString }
-                },
+                genre = movie.genre,
                 releaseDate = LocalDate.parse(movie.releaseDate),
                 duration = movie.duration,
                 rating = movie.rating,

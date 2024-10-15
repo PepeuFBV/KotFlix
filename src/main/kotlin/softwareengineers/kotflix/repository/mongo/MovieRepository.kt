@@ -8,6 +8,11 @@ import org.springframework.data.mongodb.repository.Query
 import softwareengineers.kotflix.utils.Genre
 
 interface MovieRepository : MongoRepository<Movie, ObjectId> {
+
+    // Search movies by modelId
+    @Query("{ 'modelId': ?0 }")
+    fun findByModelId(modelId: Long): Movie?
+
     // Search movies by title
     // { 'title': { \$regex: ?0, \$options: 'i' } }
     // title: is the field we want to search
@@ -30,7 +35,7 @@ interface MovieRepository : MongoRepository<Movie, ObjectId> {
     @Query("{ 'releaseDate': { \$gte: { \$date: '?0-01-01' }, \$lt: { \$date: '?1-12-31' } }, 'genres': 'CHILDREN' }")
     fun findByReleaseYearRangeAndChildrenGenre(startYear: Int, endYear: Int): List<Movie>
 
-    // Método que busca filmes pela data de lançamento e que tenham o genero 'children'
+    // Metodo que busca filmes pela data de lançamento e que tenham o genero 'children'
     @Query("{ \$and: [ { 'releaseDate': ?0 }, { 'genre': 'CHILDREN' } ] }")
     fun findByReleaseYearAndChildren(year: Int): List<Movie>
 
@@ -41,29 +46,29 @@ interface MovieRepository : MongoRepository<Movie, ObjectId> {
     // ?0: is the first parameter passed to the findByGenre method
     // The findByGenre method receives a list of genres and returns a list of movies that contain at least one of the genres in the list
     @Query("{ 'genre': { \$in: ?0 } }")
-    fun findByGenre(genres: List<Genre>): List<Movie>
+    fun findByGenre(genres: List<String>): List<Movie>
 
-    // Método que busca filmes pelo título e verifica se o gênero é 'children'
+    // Metodo que busca filmes pelo título e verifica se o gênero é 'children'
     @Query("{ 'title': { \$regex: ?0, \$options: 'i' }, 'genre': { \$in: ['CHILDREN'] } }")
     fun findByTitleContainsForChildren(title: String): List<Movie>
 
-    // Método que busca filmes por gênero e filtra apenas aqueles que contêm 'children'
+    // Metodo que busca filmes por gênero e filtra apenas aqueles que contêm 'children'
     @Query("{ \$and: [ { 'genre': { \$in: ?0 } }, { 'genre': 'CHILDREN' } ] }")
-    fun findByGenreAndChildren(genres: List<Genre>): List<Movie>
+    fun findByGenreAndChildren(genres: List<String>): List<Movie>
 
-    // Método específico para buscar filmes com gênero 'children'
+    // Metodo específico para buscar filmes com gênero 'children'
     @Query("{ 'genre': 'CHILDREN' }")
     fun findByChildrenGenre(): List<Movie>
 
-    // Método que busca um filme aleatório
+    // Metodo que busca um filme aleatório
     @Aggregation("{ \$sample: { size: 1 } }")
     fun findRandomMovie(): Movie?
 
-    // Método que busca os 20 filmes com os maiores scores
+    // Metodo que busca os 20 filmes com os maiores scores
     @Query(value = "{}", sort = "{ 'score': -1 }")
     fun findTop20MoviesByScore(): List<Movie>
 
-    // Método que busca um filme aleatório com o genero 'children'
+    // Metodo que busca um filme aleatório com o genero 'children'
     @Aggregation(
         "{ \$match: { 'genre': 'CHILDREN' } }",
         "{ \$sample: { size: 1 } }"

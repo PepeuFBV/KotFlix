@@ -10,7 +10,7 @@ import softwareengineers.kotflix.service.EpisodeService
 
 @CrossOrigin(origins=["*"])
 @RestController
-@RequestMapping("/api/episode")
+@RequestMapping("/episodes")
 class EpisodeController @Autowired constructor(
     private val episodeService: EpisodeService
 ){
