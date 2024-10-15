@@ -41,6 +41,9 @@ class SecurityConfig @Autowired constructor(
                     .requestMatchers(HttpMethod.GET, "/series/all").hasAuthority("ADMIN")
                     .anyRequest().authenticated()
             }
+            .oauth2Login { oauth2Login ->
+                oauth2Login.loginPage("/login/oauth2/code/google")
+            }
             .oauth2ResourceServer { oauth2 ->
                 oauth2.jwt { jwt ->
                     jwt.jwtAuthenticationConverter(jwtAuthenticationConverter())
