@@ -35,6 +35,10 @@ class SecurityConfig @Autowired constructor(
                     .requestMatchers(HttpMethod.GET, "/user/all").hasAuthority("ADMIN")
                     .requestMatchers(HttpMethod.PUT, "/user/update/{id}").hasAuthority("ADMIN")
                     .requestMatchers(HttpMethod.DELETE, "/user/delete/{id}").hasAuthority("ADMIN")
+                    .requestMatchers(HttpMethod.GET, "/movies/get_all").hasAuthority("ADMIN")
+                    .requestMatchers(HttpMethod.POST, "/movies/save_all").hasAuthority("ADMIN")
+                    .requestMatchers(HttpMethod.DELETE, "/movies/delete_all").hasAuthority("ADMIN")
+                    .requestMatchers(HttpMethod.GET, "/series/all").hasAuthority("ADMIN")
                     .anyRequest().authenticated()
             }
             .oauth2ResourceServer { oauth2 ->

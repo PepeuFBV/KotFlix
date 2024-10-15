@@ -16,11 +16,8 @@ class SerieService @Autowired constructor(
     private val repository: SerieRepository,
     private val userService: UserService
 ) {
-    fun findSeriesByTitle(title: String, token: UserDTO.RequestToken): List<SerieResponseDTO> {
+    fun findSeriesByTitle(title: String, isChildren: Boolean): List<SerieResponseDTO> {
         require(title.isNotBlank()) { "O título da série não pode estar em branco." }
-
-        // Verifies if the logged user is a child profile
-        val isChildren = userService.isChildProfileLogged(token)
 
         // If the user is a child profile, the search will be filtered by the 'children' genre
         if (isChildren) {
@@ -32,11 +29,8 @@ class SerieService @Autowired constructor(
         return series.map { toSerieResponseDTO(it) }
     }
 
-    fun findSeriesByReleaseYear(releaseDate: LocalDate, token: UserDTO.RequestToken): List<SerieResponseDTO> {
+    fun findSeriesByReleaseYear(releaseDate: LocalDate, isChildren: Boolean): List<SerieResponseDTO> {
         require(releaseDate <= LocalDate.now()) { "A data de lançamento não pode ser no futuro." }
-
-        // Verifies if the logged user is a child profile
-        val isChildren = userService.isChildProfileLogged(token)
 
         // If the user is a child profile, the search will be filtered by the 'children' genre
         if (isChildren) {
@@ -48,10 +42,7 @@ class SerieService @Autowired constructor(
         return series.map { toSerieResponseDTO(it) }
     }
 
-    fun findAllSeries(token: UserDTO.RequestToken): List<SerieResponseDTO> {
-        // Verifies if the logged user is a child profile
-        val isChildren = userService.isChildProfileLogged(token)
-
+    fun findAllSeries(isChildren: Boolean): List<SerieResponseDTO> {
         // If the user is a child profile, the search will be filtered by the 'children' genre
         if (isChildren) {
             val series = repository.findByChildrenGenre()
@@ -62,17 +53,18 @@ class SerieService @Autowired constructor(
         return serie.map { toSerieResponseDTO(it) }
     }
 
+    fun findAllSeries(): List<SerieResponseDTO> {
+        val serie = repository.findAll()
+        return serie.map { toSerieResponseDTO(it) }
+    }
 
-    fun findSeriesByGenre(genreStrings: List<String>, token: UserDTO.RequestToken): List<SerieResponseDTO> {
+    fun findSeriesByGenre(genreStrings: List<String>, isChildren: Boolean): List<SerieResponseDTO> {
         require(genreStrings.isNotEmpty()) { "Forneça pelo menos um gênero." }
 
         // Converts a list of genre strings to a list of Genre enums
         val genres = genreStrings.mapNotNull { genreString ->
             Genre.entries.find { it.name == genreString }
         }
-
-        // Verifies if the logged user is a child profile
-        val isChildren = userService.isChildProfileLogged(token)
 
         // If the user is a child profile, the search will be filtered by the 'children' genre
         if (isChildren) {
@@ -85,12 +77,9 @@ class SerieService @Autowired constructor(
         return series.map { toSerieResponseDTO(it) }
     }
 
-    // Método que busca seriess eme um intervalo de anos de lançamento
-    fun findSeriesByReleaseYearRange(token: UserDTO.RequestToken): List<SerieResponseDTO> {
+    // Metodo que busca seriess eme um intervalo de anos de lançamento
+    fun findSeriesByReleaseYearRange(isChildren: Boolean): List<SerieResponseDTO> {
         val startYear = LocalDate.now().minusYears(5).year
-
-        // Verifies if the logged user is a child profile
-        val isChildren = userService.isChildProfileLogged(token)
 
         // If the user is a child profile, the search will be filtered by the 'children' genre
         if (isChildren) {
@@ -108,11 +97,8 @@ class SerieService @Autowired constructor(
             .orElse(null)
     }
 
-    // Método que retorna as 20 series com os maiores scores
-    fun findTopSeriesByScore(number : Int, token: UserDTO.RequestToken): List<SerieResponseDTO> {
-        // Verifies if the logged user is a child profile
-        val isChildren = userService.isChildProfileLogged(token)
-
+    // Metodo que retorna as 20 series com os maiores scores
+    fun findTopSeriesByScore(number : Int, isChildren: Boolean): List<SerieResponseDTO> {
         var topSeries = repository.findTop20SerieByScore()
 
         if (isChildren) {
@@ -128,11 +114,8 @@ class SerieService @Autowired constructor(
         return series.map { toSerieResponseDTO(it) }
     }
 
-    // Método que retorna uma seriee aleatório
-    fun findRandomSerie(token: UserDTO.RequestToken): SerieResponseDTO? {
-        // Verifies if the logged user is a child profile
-        val isChildren = userService.isChildProfileLogged(token)
-
+    // Metodo que retorna uma seriee aleatório
+    fun findRandomSerie(isChildren: Boolean): SerieResponseDTO? {
         // If the user is a child profile, the search will be filtered by the 'children' genre
         if (isChildren) {
             val series = repository.findRandomChildrenSerie()
