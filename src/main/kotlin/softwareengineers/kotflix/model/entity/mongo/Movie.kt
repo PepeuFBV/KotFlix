@@ -5,6 +5,7 @@ import org.springframework.data.annotation.Id
 import org.springframework.data.mongodb.core.mapping.Document
 import jakarta.validation.constraints.*
 import org.bson.types.ObjectId
+import org.springframework.data.mongodb.core.mapping.Language
 import softwareengineers.kotflix.utils.Genre
 import java.time.LocalDate
 
@@ -19,6 +20,10 @@ data class Movie(
     @field:NotBlank(message = "O filme é necessário ter um nome válido!")
     var title: String,
 
+    var alternativeTitle: String? = "",
+
+    var language: String? = "",
+
     @field:NotBlank(message = "Dê uma descrição válida para o filme!")
     var description: String,
 
@@ -32,12 +37,12 @@ data class Movie(
     @field:Min(value = 1, message = "A duração deve ser maior que 0!")
     var duration: Int, // Armazena a duração em minutos
 
-    var rating: String? = null,
+    var rating: String? = "",
 
     var score: Float? = null,
 
     @field:NotNull(message = "informe ao menos um diretor!")
-    var director: List<String> = emptyList(),
+    var directors: List<String> = emptyList(),
 
     @field:NotNull(message = "informe os atores!")
     var actors: List<String> = emptyList(),

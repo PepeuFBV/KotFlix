@@ -14,6 +14,13 @@ data class Serie (
     @Id
     var id: ObjectId? = null,
 
+    @field:NotBlank(message = "A serie precisa ter um id válido!")
+    var modelId: Long, // Id do filme no dataset
+
+    var alternativeTitle: String? = "",
+
+    var language: String? = "",
+
     var seasonIds: List<ObjectId> = emptyList(),
 
     @field:NotBlank(message = "A série é necessário ter um nome válido!")
@@ -26,11 +33,15 @@ data class Serie (
     @field:NotNull(message = "Defina pelo menos um gênero para a série")
     var genre: List<Genre> = emptyList(),
 
+    var rating: String? = "",
+
+    var score: Float? = null,
+
     @field:NotNull(message = "informe a descrição!")
     var description: String,
 
     @field:NotNull(message = "informe ao menos um diretor!")
-    var director: List<String> = emptyList(),
+    var directors: List<String> = emptyList(),
 
     @field:NotNull(message = "informe os atores!")
     var actors: List<String> = emptyList(),

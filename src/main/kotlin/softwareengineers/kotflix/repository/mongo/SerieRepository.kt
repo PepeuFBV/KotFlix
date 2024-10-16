@@ -1,6 +1,7 @@
 package softwareengineers.kotflix.repository.mongo
 
 import org.bson.types.ObjectId
+import org.springframework.data.domain.Pageable
 import org.springframework.data.mongodb.repository.Aggregation
 import org.springframework.data.mongodb.repository.MongoRepository
 import org.springframework.data.mongodb.repository.Query
@@ -33,13 +34,13 @@ interface SerieRepository : MongoRepository<Serie, ObjectId> {
         @Query("{ 'releaseDate': { \$gte: { \$date: '?0-01-01' }, \$lt: { \$date: '?1-12-31' } }, 'genres': 'CHILDREN' }")
         fun findByReleaseYearRangeAndChildrenGenre(startYear: Int, endYear: Int): List<Serie>
 
-        // Search series by genre
+        // Busca séries por gênero com suporte a paginação
         @Query("{ 'genre': { \$in: ?0 } }")
-        fun findByGenre(genres: List<Genre>): List<Serie>
+        fun findByGenre(genres: List<Genre>, pageable: Pageable): List<Serie>
 
-        // Método que busca series por gênero e filtra apenas aqueles que contêm 'children'
+        // Método que busca séries por gênero e filtra apenas aquelas que contêm 'children' com suporte a paginação
         @Query("{ \$and: [ { 'genre': { \$in: ?0 } }, { 'genre': 'CHILDREN' } ] }")
-        fun findByGenreAndChildren(genres: List<Genre>): List<Serie>
+        fun findByGenreAndChildren(genres: List<Genre>, pageable: Pageable): List<Serie>
 
         // Método específico para buscar todas as series com gênero 'children'
         @Query("{ 'genre': 'CHILDREN' }")
@@ -48,15 +49,24 @@ interface SerieRepository : MongoRepository<Serie, ObjectId> {
         @Aggregation("{ \$sample: { size: 1 } }")
         fun findRandomSerie(): Serie?
 
-        // Método que busca os 20 filmes com os maiores scores
         @Query(value = "{}", sort = "{ 'score': -1 }")
-        fun findTop20SerieByScore(): List<Serie>
+        fun findTopSeriesByScore(pageable: Pageable): List<Serie>
+
+        // Metodo que busca filmes por um ator específico
+        @Query("{ 'actors': { \$in: ?0 } }")
+        fun findByActors(actor: String): List<Serie>
+
+        // Metodo que busca filmes por um diretor específico
+        @Query("{ 'director': { \$in: ?0 } }")
+        fun findByDirectors(director: String): List<Serie>
 
         @Aggregation(
                 "{ \$match: { 'genre': 'CHILDREN' } }",
                 "{ \$sample: { size: 1 } }"
         )
         fun findRandomChildrenSerie(): Serie?
+
+        fun findSerieByModelId(modelId : Long): Serie?
 
         /*
         Agregação é um processo no MongoDB que permite realizar operações em

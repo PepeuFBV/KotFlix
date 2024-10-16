@@ -2,9 +2,9 @@ package softwareengineers.kotflix.service
 
 import org.bson.types.ObjectId
 import org.springframework.beans.factory.annotation.Autowired
+import org.springframework.data.domain.PageRequest
 import org.springframework.stereotype.Service
 import softwareengineers.kotflix.model.dto.SerieResponseDTO
-import softwareengineers.kotflix.model.dto.UserDTO
 import softwareengineers.kotflix.model.entity.mongo.Serie
 import softwareengineers.kotflix.repository.mongo.SerieRepository
 import softwareengineers.kotflix.utils.Genre
@@ -13,8 +13,7 @@ import java.time.format.DateTimeFormatter
 
 @Service
 class SerieService @Autowired constructor(
-    private val repository: SerieRepository,
-    private val userService: UserService
+    private val repository: SerieRepository
 ) {
     fun findSeriesByTitle(title: String, isChildren: Boolean): List<SerieResponseDTO> {
         require(title.isNotBlank()) { "O título da série não pode estar em branco." }
@@ -29,6 +28,11 @@ class SerieService @Autowired constructor(
         return series.map { toSerieResponseDTO(it) }
     }
 
+    fun findSerieByModelId(id: Long): SerieResponseDTO? {
+        val serie = repository.findSerieByModelId(id) ?: throw NoSuchElementException("Movie with id = ${id} not found")
+        return toSerieResponseDTO(serie)
+    }
+
     fun findSeriesByReleaseYear(releaseDate: LocalDate, isChildren: Boolean): List<SerieResponseDTO> {
         require(releaseDate <= LocalDate.now()) { "A data de lançamento não pode ser no futuro." }
 
@@ -39,6 +43,32 @@ class SerieService @Autowired constructor(
         }
 
         val series = repository.findByReleaseYear(releaseDate.year)
+        return series.map { toSerieResponseDTO(it) }
+    }
+
+    fun findSeriesByActors(actor: String, isChildren: Boolean): List<SerieResponseDTO> {
+        require(actor.isNotBlank()) { "O nome do ator não pode estar em branco." }
+
+        val series = repository.findByActors(actor)
+
+        // If the user is a child profile, the search will be filtered by the 'children' genre
+        if (isChildren) {
+            return series.filter { it.genre.contains(Genre.CHILDREN) }.map { toSerieResponseDTO(it) }
+        }
+
+        return series.map { toSerieResponseDTO(it) }
+    }
+
+    fun findSeriesByDirectors(director: String, isChildren: Boolean): List<SerieResponseDTO> {
+        require(director.isNotBlank()) { "O nome do diretor não pode estar em branco." }
+
+        val series = repository.findByDirectors(director)
+
+        // If the user is a child profile, the search will be filtered by the 'children' genre
+        if (isChildren) {
+            return series.filter { it.genre.contains(Genre.CHILDREN) }.map { toSerieResponseDTO(it) }
+        }
+
         return series.map { toSerieResponseDTO(it) }
     }
 
@@ -58,8 +88,16 @@ class SerieService @Autowired constructor(
         return serie.map { toSerieResponseDTO(it) }
     }
 
-    fun findSeriesByGenre(genreStrings: List<String>, isChildren: Boolean): List<SerieResponseDTO> {
+    fun findSeriesByGenre(genreStrings: List<String>, isChildren: Boolean, number : Int, offset : Int): List<SerieResponseDTO> {
         require(genreStrings.isNotEmpty()) { "Forneça pelo menos um gênero." }
+
+        // Validações
+        if (number <= 0) {
+            throw IllegalArgumentException("O número deve ser maior que zero.")
+        }
+
+        // Cria um objeto Pageable com o número de séries a buscar (limitado pelo 'number')
+        val pageable = PageRequest.of(offset, number)
 
         // Converts a list of genre strings to a list of Genre enums
         val genres = genreStrings.mapNotNull { genreString ->
@@ -67,17 +105,16 @@ class SerieService @Autowired constructor(
         }
 
         // If the user is a child profile, the search will be filtered by the 'children' genre
-        if (isChildren) {
-            val series = repository.findByGenreAndChildren(genres)
-            return series.map { toSerieResponseDTO(it) }
+        val series = if (isChildren) {
+            repository.findByGenreAndChildren(genres, pageable)
+        } else {
+            repository.findByGenre(genres, pageable)
         }
-
-        val series = repository.findByGenre(genres)
 
         return series.map { toSerieResponseDTO(it) }
     }
 
-    // Metodo que busca seriess eme um intervalo de anos de lançamento
+    // Metodo que busca series eme um intervalo de anos de lançamento
     fun findSeriesByReleaseYearRange(isChildren: Boolean): List<SerieResponseDTO> {
         val startYear = LocalDate.now().minusYears(5).year
 
@@ -97,21 +134,25 @@ class SerieService @Autowired constructor(
             .orElse(null)
     }
 
-    // Metodo que retorna as 20 series com os maiores scores
-    fun findTopSeriesByScore(number : Int, isChildren: Boolean): List<SerieResponseDTO> {
-        var topSeries = repository.findTop20SerieByScore()
+    fun findTopSeriesByScore(number: Int, isChildren: Boolean): List<SerieResponseDTO> {
+        // Validações
+        if (number <= 0) {
+            throw IllegalArgumentException("O número deve ser maior que zero.")
+        }
 
+        // Cria um objeto Pageable com o número de séries a buscar (limitado pelo 'number')
+        val pageable = PageRequest.of(0, number)
+
+        // Busca as séries com os maiores scores
+        var topSeries = repository.findTopSeriesByScore(pageable)
+
+        // Se o perfil for infantil, filtra apenas as séries do gênero CHILDREN
         if (isChildren) {
             topSeries = topSeries.filter { serie -> serie.genre.contains(Genre.CHILDREN) }
         }
 
-        val series = if (topSeries.size < number) {
-            topSeries
-        } else {
-            topSeries.take(number) // Retorna os 20 filmes com os maiores scores
-        }
-
-        return series.map { toSerieResponseDTO(it) }
+        // Mapeia as séries para o formato SerieResponseDTO
+        return topSeries.map { toSerieResponseDTO(it) }
     }
 
     // Metodo que retorna uma seriee aleatório
@@ -156,7 +197,7 @@ class SerieService @Autowired constructor(
         require(serie.releaseDate <= LocalDate.now()) { "A data de lançamento não pode ser no futuro." }
         require(serie.genre.isNotEmpty()) { "A série precisa ter pelo menos um gênero." }
         require(serie.description.isNotBlank()) { "A série precisa ter uma descrição." }
-        require(serie.director.isNotEmpty()) { "A série precisa ter pelo menos um diretor." }
+        require(serie.directors.isNotEmpty()) { "A série precisa ter pelo menos um diretor." }
         require(serie.actors.isNotEmpty()) { "A série precisa ter pelo menos um ator." }
         requireNotNull(serie.videoUrl ?: "") { "A URL do vídeo do filme não pode ser nula." }
         requireNotNull(serie.imageUrl ?: "") { "A URL da imagem de exibição do filme não pode ser nula." }
@@ -165,15 +206,20 @@ class SerieService @Autowired constructor(
     fun toSerieResponseDTO(serie: Serie): SerieResponseDTO {
         return SerieResponseDTO(
             id = serie.id?.toHexString() ?: "", // Converts ObjectId to String or uses an empty string if it's null
+            modelId = serie.modelId,
+            alternativeTitle = serie.alternativeTitle ?: "",
+            language = serie.language ?: "",
             seasonIds = serie.seasonIds.map { it.toHexString() }, // Converts a list of ObjectId to a list of String
             title = serie.title,
             releaseDate = serie.releaseDate.format(DateTimeFormatter.ofPattern("dd/MM/yyyy")),
             genre = serie.genre.map { it.name },
             description = serie.description,
-            director = serie.director,
+            directors = serie.directors,
             actors = serie.actors,
             videoUrl = serie.videoUrl ?: "",
-            imageUrl = serie.imageUrl ?: ""
+            imageUrl = serie.imageUrl ?: "",
+            score = serie.score,
+            rating = serie.rating
         )
     }
 }
