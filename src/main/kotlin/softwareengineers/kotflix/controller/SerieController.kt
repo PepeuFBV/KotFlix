@@ -6,11 +6,10 @@ import softwareengineers.kotflix.model.dto.SerieResponseDTO
 import softwareengineers.kotflix.service.SerieService
 import org.bson.types.ObjectId
 import org.springframework.beans.factory.annotation.Autowired
-import org.springframework.boot.autoconfigure.security.oauth2.resource.OAuth2ResourceServerProperties
 import org.springframework.http.HttpStatus
 import org.springframework.security.core.annotation.AuthenticationPrincipal
 import org.springframework.security.oauth2.jwt.Jwt
-import softwareengineers.kotflix.model.dto.UserDTO
+import softwareengineers.kotflix.model.dto.MovieResponseDTO
 import softwareengineers.kotflix.service.UserService
 import java.time.LocalDate
 import java.time.format.DateTimeParseException
@@ -66,21 +65,38 @@ class SerieController @Autowired constructor(
     }
 
     // Search for series by genre
-    @GetMapping("/genre")
+    @GetMapping("/genre/{number}/{offset}")
     fun findByGenre(
         @AuthenticationPrincipal jwt: Jwt,
         @RequestParam(value = "genres") genres: List<String>,
-    ): ResponseEntity<List<SerieResponseDTO>> {
+        @PathVariable number : Int,
+        @PathVariable offset : Int): ResponseEntity<List<SerieResponseDTO>> {
         if (genres.isEmpty()) {
             return ResponseEntity.badRequest().body(emptyList())
         }
 
-        val series = serieService.findSeriesByGenre(genres, isChild(jwt.subject))
+        val series = serieService.findSeriesByGenre(genres, isChild(jwt.subject), number, offset)
 
         return if (series.isEmpty()) {
             ResponseEntity.status(HttpStatus.NOT_FOUND).body(emptyList()) // If the series is not found, return 404
         } else {
             ResponseEntity.ok(series)
+        }
+    }
+
+    // Search series by id, the expected format is a hexadecimal string composed by 24 characters
+    // Expected format for id is a hexadecimal string of 24 characters Ex: {60c72b2f9b1e8b5f3c1f3c9f}
+    @GetMapping("/modelId/{id}")
+    fun findByModelId(@PathVariable id: Long): ResponseEntity<SerieResponseDTO> {
+        return try {
+            val serie = serieService.findSerieByModelId(id)
+            if (serie != null) {
+                ResponseEntity.ok(serie)
+            } else {
+                ResponseEntity.status(HttpStatus.NOT_FOUND).body(null) // If movie not found, return 404
+            }
+        } catch (e: IllegalArgumentException) {
+            return ResponseEntity.badRequest().build() // If id isn't valid, return 400
         }
     }
 

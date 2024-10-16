@@ -1,6 +1,7 @@
 package softwareengineers.kotflix.repository.mongo
 
 import org.bson.types.ObjectId
+import org.springframework.data.domain.Pageable
 import org.springframework.data.mongodb.repository.Aggregation
 import softwareengineers.kotflix.model.entity.mongo.Movie
 import org.springframework.data.mongodb.repository.MongoRepository
@@ -46,15 +47,15 @@ interface MovieRepository : MongoRepository<Movie, ObjectId> {
     // ?0: is the first parameter passed to the findByGenre method
     // The findByGenre method receives a list of genres and returns a list of movies that contain at least one of the genres in the list
     @Query("{ 'genre': { \$in: ?0 } }")
-    fun findByGenre(genres: List<String>): List<Movie>
+    fun findByGenre(genres: List<String>, pageable: Pageable): List<Movie>
+
+    // Metodo que busca filmes por gênero e filtra apenas aqueles que contêm 'children'
+    @Query("{ \$and: [ { 'genre': { \$in: ?0 } }, { 'genre': 'CHILDREN' } ] }")
+    fun findByGenreAndChildren(genres: List<String>, pageable: Pageable): List<Movie>
 
     // Metodo que busca filmes pelo título e verifica se o gênero é 'children'
     @Query("{ 'title': { \$regex: ?0, \$options: 'i' }, 'genre': { \$in: ['CHILDREN'] } }")
     fun findByTitleContainsForChildren(title: String): List<Movie>
-
-    // Metodo que busca filmes por gênero e filtra apenas aqueles que contêm 'children'
-    @Query("{ \$and: [ { 'genre': { \$in: ?0 } }, { 'genre': 'CHILDREN' } ] }")
-    fun findByGenreAndChildren(genres: List<String>): List<Movie>
 
     // Metodo específico para buscar filmes com gênero 'children'
     @Query("{ 'genre': 'CHILDREN' }")
@@ -66,7 +67,15 @@ interface MovieRepository : MongoRepository<Movie, ObjectId> {
 
     // Metodo que busca os 20 filmes com os maiores scores
     @Query(value = "{}", sort = "{ 'score': -1 }")
-    fun findTop20MoviesByScore(): List<Movie>
+    fun findTopMoviesByScore(pageable: Pageable): List<Movie>
+
+    // Metodo que busca filmes por um ator específico
+    @Query("{ 'actors': { \$in: ?0 } }")
+    fun findByActors(actor: String): List<Movie>
+
+    // Metodo que busca filmes por um diretor específico
+    @Query("{ 'director': { \$in: ?0 } }")
+    fun findByDirectors(director: String): List<Movie>
 
     // Metodo que busca um filme aleatório com o genero 'children'
     @Aggregation(

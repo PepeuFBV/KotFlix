@@ -4,11 +4,10 @@ import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.stereotype.Service
 import softwareengineers.kotflix.model.entity.mongo.Movie
 import softwareengineers.kotflix.repository.mongo.MovieRepository
-import softwareengineers.kotflix.utils.Genre
 import java.time.LocalDate
 import org.bson.types.ObjectId
+import org.springframework.data.domain.PageRequest
 import softwareengineers.kotflix.model.dto.MovieResponseDTO
-import softwareengineers.kotflix.model.dto.UserDTO
 import java.time.format.DateTimeFormatter
 
 @Service
@@ -34,16 +33,23 @@ class MovieService @Autowired constructor(
         return movies.map { toMovieResponseDTO(it) }
     }
 
-    fun findMoviesByGenre(genreStrings: List<String>, isChildren: Boolean): List<MovieResponseDTO> {
+    fun findMoviesByGenre(genreStrings: List<String>, isChildren: Boolean, number : Int, offset : Int): List<MovieResponseDTO> {
         require(genreStrings.isNotEmpty()) { "Forneça pelo menos um gênero." }
 
-        // If the user is a child profile, the search will be filtered by the 'children' genre
-        if (isChildren) {
-            val movies = repository.findByGenreAndChildren(genreStrings)
-            return movies.map { toMovieResponseDTO(it) }
+        // Validações
+        if (number <= 0) {
+            throw IllegalArgumentException("O número deve ser maior que zero.")
         }
 
-        val movies = repository.findByGenre(genreStrings)
+        // Cria um objeto Pageable com o número de filmes a buscar (limitado pelo 'number')
+        val pageable = PageRequest.of(offset, number)
+
+        // If the user is a child profile, the search will be filtered by the 'children' genre
+        val movies = if (isChildren) {
+            repository.findByGenreAndChildren(genreStrings, pageable)
+        } else {
+            repository.findByGenre(genreStrings, pageable)
+        }
 
         return movies.map { toMovieResponseDTO(it) }
     }
@@ -88,6 +94,32 @@ class MovieService @Autowired constructor(
         return toMovieResponseDTO(movie) // Returns an Optional<Movie>
     }
 
+    fun findMoviesByActors(actor: String, isChildren: Boolean): List<MovieResponseDTO> {
+        require(actor.isNotBlank()) { "O nome do ator não pode estar em branco." }
+
+        val movies = repository.findByActors(actor)
+
+        // If the user is a child profile, the search will be filtered by the 'children' genre
+        if (isChildren) {
+            return movies.filter { it.genre.contains("Children") }.map { toMovieResponseDTO(it) }
+        }
+
+        return movies.map { toMovieResponseDTO(it) }
+    }
+
+    fun findMoviesByDirectors(director: String, isChildren: Boolean): List<MovieResponseDTO> {
+        require(director.isNotBlank()) { "O nome do diretor não pode estar em branco." }
+
+        val movies = repository.findByDirectors(director)
+
+        // If the user is a child profile, the search will be filtered by the 'children' genre
+        if (isChildren) {
+            return movies.filter { it.genre.contains("Children") }.map { toMovieResponseDTO(it) }
+        }
+
+        return movies.map { toMovieResponseDTO(it) }
+    }
+
     fun saveMovie(movie: Movie): MovieResponseDTO { // user won't be able to save movies
         require(movie.id == null) { "O ID do filme não pode ser pré-definido." }
 
@@ -129,21 +161,23 @@ class MovieService @Autowired constructor(
         return movies.map { toMovieResponseDTO(it) }
     }
 
-    // Metodo que retorna os 20 filmes com os maiores scores
+    // fun que retorna os filmes com os maiores scores
     fun findTopMoviesByScore(number : Int, isChildren: Boolean): List<MovieResponseDTO> {
-        var topMovies = repository.findTop20MoviesByScore()
+        // Validações
+        if (number <= 0) {
+            throw IllegalArgumentException("O número deve ser maior que zero.")
+        }
+
+        // Cria um objeto Pageable com o número de séries a buscar (limitado pelo 'number')
+        val pageable = PageRequest.of(0, number)
+
+        var topMovies = repository.findTopMoviesByScore(pageable)
 
         if (isChildren) {
             topMovies = topMovies.filter { movie -> movie.genre.contains("Children") }
         }
 
-        val movies = if (topMovies.size < number) {
-            topMovies
-        } else {
-            topMovies.take(number) // Retorna os 20 filmes com os maiores scores
-        }
-
-        return movies.map { toMovieResponseDTO(it) }
+        return topMovies.map { toMovieResponseDTO(it) }
     }
 
     // Metodo que retorna um filme aleatório
@@ -167,7 +201,7 @@ class MovieService @Autowired constructor(
         require(movie.genre.isNotEmpty()) { "O filme deve ter pelo menos um gênero." }
         require(movie.releaseDate <= LocalDate.now()) { "A data de lançamento não pode ser no futuro." }
         require(movie.duration > 0) { "A duração do filme deve ser maior que zero." }
-        require(movie.director.isNotEmpty()) { "O filme deve ter pelo menos um diretor." }
+        require(movie.directors.isNotEmpty()) { "O filme deve ter pelo menos um diretor." }
         require(movie.actors.isNotEmpty()) { "O filme deve ter pelo menos um ator." }
         require(movie.posterUrl.isNullOrBlank()) { "A URL do pôster do filme não pode estar em branco." }
         requireNotNull(movie.videoUrl ?: "") { "A URL do vídeo do filme não pode ser nula." }
@@ -179,6 +213,8 @@ class MovieService @Autowired constructor(
         val response = MovieResponseDTO(
             id = movie.id?.toHexString() ?: "",                 // Converts ObjectId to String
             modelId = movie.modelId,
+            alternativeTitle = movie.alternativeTitle ?: "",
+            language = movie.language ?: "",
             title = movie.title,
             description = movie.description,
             genre = movie.genre,                // Converts the list of enums to a list of strings
@@ -186,7 +222,7 @@ class MovieService @Autowired constructor(
             duration = movie.duration,
             rating = movie.rating,
             score = movie.score,
-            director = movie.director,
+            directors = movie.directors,
             actors = movie.actors,
             posterUrl = movie.posterUrl ?: "",
             videoUrl = movie.videoUrl ?: "",
@@ -202,13 +238,15 @@ class MovieService @Autowired constructor(
             val movieEntity = Movie(
                 modelId = movie.modelId,
                 title = movie.title,
+                alternativeTitle = movie.alternativeTitle,
+                language = movie.language,
                 description = movie.description,
                 genre = movie.genre,
                 releaseDate = LocalDate.parse(movie.releaseDate),
                 duration = movie.duration,
                 rating = movie.rating,
                 score = movie.score,
-                director = movie.director,
+                directors = movie.directors,
                 actors = movie.actors,
                 posterUrl = movie.posterUrl,
                 videoUrl = movie.videoUrl,
