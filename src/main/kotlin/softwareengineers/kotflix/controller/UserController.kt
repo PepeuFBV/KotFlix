@@ -39,7 +39,7 @@ class UserController @Autowired constructor(
         return service.login(request)
     }
 
-    // Sends a email confirmation code to the user's email and returns a token
+    // Sends a email confirmation code to the user's email and returns OK
     @PostMapping("/auth/send_confirmation_code")
     @ResponseStatus(HttpStatus.OK)
     fun sendConfirmationCode(@AuthenticationPrincipal jwt: Jwt): ResponseEntity<String> {
@@ -70,7 +70,7 @@ class UserController @Autowired constructor(
         return service.confirmCode(request)
     }
 
-    // Update the user's payment method
+    // Update the user's payment method and returns a new token
     @PostMapping("/auth/send_payment")
     @ResponseStatus(HttpStatus.OK)
     fun sendPayment(

@@ -106,12 +106,7 @@ class UserService @Autowired constructor(
             throw BadCredentialsException("Invalid email/password")
         }
 
-        // If the user hasn't confirmed email, throw an exception
-        if (!user.hasConfirmedEmail!!) throw ResponseStatusException(HttpStatus.UNAUTHORIZED, "Email not confirmed")
-
-        // If the user hasn't confirmed payment, throw an exception
-        if (!user.hasConfirmedPayment!!) throw ResponseStatusException(HttpStatus.UNAUTHORIZED, "Payment method not confirmed")
-
+        // will return even if the user hasn't confirmed the email nor the payment method
         return authenticateAndGenerateToken(user)
     }
 

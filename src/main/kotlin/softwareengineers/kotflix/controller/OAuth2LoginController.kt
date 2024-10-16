@@ -4,11 +4,13 @@ import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.security.core.Authentication
 import org.springframework.security.oauth2.core.user.DefaultOAuth2User
 import org.springframework.stereotype.Controller
+import org.springframework.web.bind.annotation.CrossOrigin
 import org.springframework.web.bind.annotation.GetMapping
 import softwareengineers.kotflix.model.entity.h2.User
 import softwareengineers.kotflix.repository.h2.UserRepository
 import softwareengineers.kotflix.service.UserService
 
+@CrossOrigin(origins = ["*"])
 @Controller
 class OAuth2LoginController @Autowired constructor(
     private val userRepository: UserRepository,
