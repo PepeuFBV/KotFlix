@@ -96,7 +96,7 @@ class MovieController @Autowired constructor(
         }
     }
 
-    // Mtodo que busca os 20 filmes com os maiores scores
+    // Mtodo que busca os x filmes com os maiores scores
     @GetMapping("/topMovies/{number}")
     fun findTopMoviesByScore(
         @AuthenticationPrincipal jwt: Jwt,
