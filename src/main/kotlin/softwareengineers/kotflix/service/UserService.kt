@@ -106,16 +106,11 @@ class UserService @Autowired constructor(
             throw BadCredentialsException("Invalid email/password")
         }
 
-        // If the user hasn't confirmed email, throw an exception
-        if (!user.hasConfirmedEmail!!) throw ResponseStatusException(HttpStatus.UNAUTHORIZED, "Email not confirmed")
-
-        // If the user hasn't confirmed payment, throw an exception
-        if (!user.hasConfirmedPayment!!) throw ResponseStatusException(HttpStatus.UNAUTHORIZED, "Payment method not confirmed")
-
+        // will return even if the user hasn't confirmed the email nor the payment method
         return authenticateAndGenerateToken(user)
     }
 
-    fun sendEmailCode(email: String): ResponseEntity<UserDTO.Token> {
+    fun sendConfirmationCode(email: String): ResponseEntity<String> {
         val user = repository.findByEmail(email) ?: throw ResponseStatusException(HttpStatus.NOT_FOUND, "User does not exist")
 
         val generatedCode = generateSecureCode()
@@ -125,7 +120,24 @@ class UserService @Autowired constructor(
         emailService.sendEmail(user.email, "KotFlix - Confirmation Code",
             "Your confirmation code is $generatedCode and is valid for 15 minutes")
 
-        return authenticateAndGenerateToken(repository.save(user))
+        repository.save(user)
+
+        return ResponseEntity.ok("Code sent successfully to email ${user.email}")
+    }
+
+    fun sendRecoveryCode(email: String): ResponseEntity<String> {
+        val user = repository.findByEmail(email) ?: throw ResponseStatusException(HttpStatus.NOT_FOUND, "User does not exist")
+
+        val generatedCode = generateSecureCode()
+        user.tempCode = generatedCode
+        user.codeExpiration = LocalDateTime.now().plusMinutes(15)
+
+        emailService.sendEmail(user.email, "KotFlix - Recovery Password Code",
+            "Your recovery passowrd code is $generatedCode and is valid for 15 minutes")
+
+        repository.save(user)
+
+        return ResponseEntity.ok("Code sent successfully")
     }
 
     fun confirmCode(email: String, code: String): ResponseEntity<UserDTO.Token> {
@@ -142,6 +154,22 @@ class UserService @Autowired constructor(
         }
 
         user.hasConfirmedEmail = true
+
+        return authenticateAndGenerateToken(repository.save(user))
+    }
+
+    fun confirmCode(request: UserDTO.RequestEmailCode): ResponseEntity<UserDTO.Token> {
+        val user = repository.findByEmail(request.email) ?: throw ResponseStatusException(HttpStatus.NOT_FOUND, "User does not exists")
+
+        val expirationDate = user.codeExpiration?.let { LocalDateTime.parse(it.format(DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm:ss")), DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm:ss")) }
+
+        if (LocalDateTime.now().isAfter(expirationDate)) {
+            throw ResponseStatusException(HttpStatus.UNAUTHORIZED, "Confirmation code is expired")
+        }
+
+        if (user.tempCode != request.code) {
+            throw ResponseStatusException(HttpStatus.UNAUTHORIZED, "Confirmation code is invalid")
+        }
 
         return authenticateAndGenerateToken(repository.save(user))
     }
