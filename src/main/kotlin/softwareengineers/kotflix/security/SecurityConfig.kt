@@ -5,6 +5,7 @@ import org.springframework.context.annotation.Bean
 import org.springframework.context.annotation.Configuration
 import org.springframework.core.convert.converter.Converter
 import org.springframework.http.HttpMethod
+import org.springframework.security.config.Customizer
 import org.springframework.security.config.annotation.web.builders.HttpSecurity
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity
 import org.springframework.security.config.http.SessionCreationPolicy
@@ -41,9 +42,7 @@ class SecurityConfig @Autowired constructor(
                     .requestMatchers(HttpMethod.GET, "/series/all").hasAuthority("ADMIN")
                     .anyRequest().authenticated()
             }
-            .oauth2Login { oauth2Login ->
-                oauth2Login.loginPage("/login/oauth2/code/google")
-            }
+            .oauth2Login(Customizer.withDefaults())
             .oauth2ResourceServer { oauth2 ->
                 oauth2.jwt { jwt ->
                     jwt.jwtAuthenticationConverter(jwtAuthenticationConverter())

@@ -8,7 +8,6 @@ import org.springframework.security.core.annotation.AuthenticationPrincipal
 import org.springframework.security.oauth2.jwt.Jwt
 import org.springframework.web.bind.annotation.*
 import softwareengineers.kotflix.model.dto.MovieResponseDTO
-import softwareengineers.kotflix.model.dto.UserDTO
 import softwareengineers.kotflix.service.MovieService
 import softwareengineers.kotflix.service.UserService
 import java.time.LocalDate
@@ -21,7 +20,6 @@ class MovieController @Autowired constructor(
     private val movieService: MovieService,
     private val userService: UserService
 ) {
-
     // The class GlobalExceptionHandler is responsible for handling all exceptions that can be thrown in this controller
     // (IllegalArgumentException)
     // Search movies by title with regex functions
@@ -44,16 +42,17 @@ class MovieController @Autowired constructor(
     }
 
     // Search movies by genre
-    @GetMapping("/genre")
+    @GetMapping("/genre/{number}/{offset}")
     fun findByGenre(
         @AuthenticationPrincipal jwt: Jwt,
         @RequestParam(value = "genres") genres: List<String>,
-    ): ResponseEntity<List<MovieResponseDTO>> {
+        @PathVariable number : Int,
+        @PathVariable offset : Int): ResponseEntity<List<MovieResponseDTO>> {
         if (genres.isEmpty()) {
             return ResponseEntity.badRequest().body(emptyList())
         }
 
-        val movies = movieService.findMoviesByGenre(genres, isChild(jwt.subject))
+        val movies = movieService.findMoviesByGenre(genres, isChild(jwt.subject), number, offset)
 
         return if (movies.isEmpty()) {
             ResponseEntity.status(HttpStatus.NOT_FOUND).body(emptyList())
@@ -97,7 +96,7 @@ class MovieController @Autowired constructor(
         }
     }
 
-    // Mtodo que busca os 20 filmes com os maiores scores
+    // Mtodo que busca os x filmes com os maiores scores
     @GetMapping("/topMovies/{number}")
     fun findTopMoviesByScore(
         @AuthenticationPrincipal jwt: Jwt,
