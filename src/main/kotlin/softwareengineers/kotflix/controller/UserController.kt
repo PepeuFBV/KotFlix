@@ -39,24 +39,38 @@ class UserController @Autowired constructor(
         return service.login(request)
     }
 
-    // Sends a verification code to the user's email and returns OK
-    @PostMapping("/auth/send_email_code")
+    // Sends a email confirmation code to the user's email and returns OK
+    @PostMapping("/auth/send_confirmation_code")
     @ResponseStatus(HttpStatus.OK)
-    fun sendEmailCode(@Valid @RequestBody request: UserDTO.RequestEmail): ResponseEntity<UserDTO.Token> {
-        return service.sendEmailCode(request.email)
+    fun sendConfirmationCode(@AuthenticationPrincipal jwt: Jwt): ResponseEntity<String> {
+        return service.sendConfirmationCode(jwt.subject)
     }
 
-    // Receives a code, checks if the code is correct
-    @PostMapping("/auth/confirm_code")
+    // Sends a recovery password code to the user's email and returns OK
+    @PostMapping("/auth/send_recovery_code")
     @ResponseStatus(HttpStatus.OK)
-    fun confirmCode(
+    fun sendRecoveryCode(@Valid @RequestBody request: UserDTO.RequestEmail): ResponseEntity<String> {
+        return service.sendRecoveryCode(request.email)
+    }
+
+    // Receives token and confirmation code, checks if the code is correct and returns a new token
+    @PostMapping("/auth/email_confirmation_code")
+    @ResponseStatus(HttpStatus.OK)
+    fun emailConfirmationCode(
         @AuthenticationPrincipal jwt: Jwt,
-        @Valid @RequestBody request: UserDTO.RequestCode
+        @Valid @RequestBody request : UserDTO.RequestCode
     ): ResponseEntity<UserDTO.Token> {
         return service.confirmCode(jwt.subject, request.code)
     }
 
-    // Update the user's payment method
+    // Receives email and recovery code, checks if the code is correct and returns a token
+    @PostMapping("/auth/password_recovery_code")
+    @ResponseStatus(HttpStatus.OK)
+    fun passwordRecoveryCode(@Valid @RequestBody request: UserDTO.RequestEmailCode): ResponseEntity<UserDTO.Token> {
+        return service.confirmCode(request)
+    }
+
+    // Update the user's payment method and returns a new token
     @PostMapping("/auth/send_payment")
     @ResponseStatus(HttpStatus.OK)
     fun sendPayment(
@@ -66,7 +80,7 @@ class UserController @Autowired constructor(
         return service.sendPayment(jwt.subject, request.payment)
     }
 
-    // Changes the user's password
+    // Receives a token and new password, changes the user's password and returns a new token
     @PostMapping("/auth/change_password")
     @ResponseStatus(HttpStatus.OK)
     fun changePassword(
