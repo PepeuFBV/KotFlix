@@ -13,6 +13,7 @@ class UserDTO {
         var email: String,
 
         @field:NotBlank(message = "Password is mandatory")
+        @field:Size(min = 8, message = "Password must have at least 8 characters")
         var password: String
     )
 
@@ -21,27 +22,36 @@ class UserDTO {
         val token: String
     )
 
-    data class RequestCode (
-        @field:NotBlank(message = "Code is mandatory")
-        @field:Size(min = 6, max = 6, message = "Code must have 6 characters")
-        @JsonProperty("code") var code: String
-    )
-
     data class RequestEmail (
         @field:Email(message = "Invalid email")
         @field:NotBlank(message = "Email is mandatory")
         @JsonProperty("email") var email: String
     )
 
-    data class RequestPayment (
-        @field:NotBlank(message = "Payment method is mandatory")
-        @JsonProperty("payment") var payment: String
+    data class RequestCode (
+        @field:NotBlank(message = "Code is mandatory")
+        @field:Size(min = 6, max = 6, message = "Code must have 6 characters")
+        @JsonProperty("code") var code: String
+    )
+
+    data class RequestEmailCode (
+        @field:Email(message = "Invalid email")
+        @field:NotBlank(message = "Email is mandatory")
+        @JsonProperty("email") var email: String,
+        @field:NotBlank(message = "Code is mandatory")
+        @field:Size(min = 6, max = 6, message = "Code must have 6 characters")
+        @JsonProperty("code") var code: String
     )
 
     data class RequestChangePassword (
         @field:NotBlank(message = "Password is mandatory")
         @field:Size(min = 8, message = "Password must have at least 8 characters")
-        @JsonProperty("password") var password: String
+        var password: String
+    )
+
+    data class RequestPayment (
+        @field:NotBlank(message = "Payment method is mandatory")
+        @JsonProperty("payment") var payment: String
     )
 
     data class DebugResponse (
