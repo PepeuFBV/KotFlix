@@ -25,11 +25,11 @@ class MovieService @Autowired constructor(
 
         // If the user is a child profile, the search will be filtered by the 'children' genre
         if (isChildren) {
-            val movies = repository.findByTitleContainsForChildren(title)
+            val movies = repository.findByTitleContainsAndRatingFalse(title)
             return movies.map { toMovieResponseDTO(it) }
         }
 
-        val movies = repository.findByTitleContains(title)
+        val movies = repository.findByTitleContainsAndRatingFalse(title)
         return movies.map { toMovieResponseDTO(it) }
     }
 
@@ -97,7 +97,8 @@ class MovieService @Autowired constructor(
     fun findMoviesByActors(actor: String, isChildren: Boolean): List<MovieResponseDTO> {
         require(actor.isNotBlank()) { "O nome do ator não pode estar em branco." }
 
-        val movies = repository.findByActors(actor)
+        val actors = listOf(actor)
+        val movies = repository.findByActors(actors)
 
         // If the user is a child profile, the search will be filtered by the 'children' genre
         if (isChildren) {
@@ -110,11 +111,14 @@ class MovieService @Autowired constructor(
     fun findMoviesByDirectors(director: String, isChildren: Boolean): List<MovieResponseDTO> {
         require(director.isNotBlank()) { "O nome do diretor não pode estar em branco." }
 
-        val movies = repository.findByDirectors(director)
+        print("director: " + director)
 
-        // If the user is a child profile, the search will be filtered by the 'children' genre
+        val directorList = listOf(director)
+        val movies = repository.findByDirectors(directorList)
+
+        // If the user is a child profile, the search will be filtered by the rating flag 'False'
         if (isChildren) {
-            return movies.filter { it.genre.contains("Children") }.map { toMovieResponseDTO(it) }
+            return movies.filter { it.rating.equals("False") }.map { toMovieResponseDTO(it) }
         }
 
         return movies.map { toMovieResponseDTO(it) }
@@ -232,7 +236,6 @@ class MovieService @Autowired constructor(
         return response
     }
 
-    // todo: fix this method (no error handling)
     fun saveAllMovies(movies: List<MovieResponseDTO>) {
         movies.forEach { movie ->
             val movieEntity = Movie(
@@ -240,7 +243,7 @@ class MovieService @Autowired constructor(
                 title = movie.title,
                 alternativeTitle = movie.alternativeTitle,
                 language = movie.language,
-                description = movie.description,
+                description = movie.description?: "",
                 genre = movie.genre,
                 releaseDate = LocalDate.parse(movie.releaseDate),
                 duration = movie.duration,

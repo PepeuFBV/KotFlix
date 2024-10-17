@@ -49,7 +49,8 @@ class SerieService @Autowired constructor(
     fun findSeriesByActors(actor: String, isChildren: Boolean): List<SerieResponseDTO> {
         require(actor.isNotBlank()) { "O nome do ator não pode estar em branco." }
 
-        val series = repository.findByActors(actor)
+        val actors = listOf(actor)
+        val series = repository.findByActors(actors)
 
         // If the user is a child profile, the search will be filtered by the 'children' genre
         if (isChildren) {
@@ -62,7 +63,8 @@ class SerieService @Autowired constructor(
     fun findSeriesByDirectors(director: String, isChildren: Boolean): List<SerieResponseDTO> {
         require(director.isNotBlank()) { "O nome do diretor não pode estar em branco." }
 
-        val series = repository.findByDirectors(director)
+        val directors = listOf(director)
+        val series = repository.findByDirectors(directors)
 
         // If the user is a child profile, the search will be filtered by the 'children' genre
         if (isChildren) {

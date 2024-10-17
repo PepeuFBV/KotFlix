@@ -54,11 +54,11 @@ interface SerieRepository : MongoRepository<Serie, ObjectId> {
 
         // Metodo que busca filmes por um ator específico
         @Query("{ 'actors': { \$in: ?0 } }")
-        fun findByActors(actor: String): List<Serie>
+        fun findByActors(actor: List<String>): List<Serie>
 
         // Metodo que busca filmes por um diretor específico
         @Query("{ 'director': { \$in: ?0 } }")
-        fun findByDirectors(director: String): List<Serie>
+        fun findByDirectors(director: List<String>): List<Serie>
 
         @Aggregation(
                 "{ \$match: { 'genre': 'CHILDREN' } }",

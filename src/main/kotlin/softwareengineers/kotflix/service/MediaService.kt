@@ -26,6 +26,6 @@ class MediaService @Autowired constructor(
         mediaList.addAll(moviesByDirectors)
         mediaList.addAll(seriesByDirectors)
 
-        return mediaList.distinct() // Para evitar duplicatas
+        return mediaList.distinct() // avoid duplicates
     }
 }

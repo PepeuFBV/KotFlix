@@ -57,6 +57,14 @@ interface MovieRepository : MongoRepository<Movie, ObjectId> {
     @Query("{ 'title': { \$regex: ?0, \$options: 'i' }, 'genre': { \$in: ['CHILDREN'] } }")
     fun findByTitleContainsForChildren(title: String): List<Movie>
 
+    // finds by title and checks if the rating is 'False'
+    @Query("{ 'title': { \$regex: ?0, \$options: 'i' }, 'rating': 'False' }")
+    fun findByTitleContainsAndRatingFalse(title: String): List<Movie>
+
+    // find by director adn checks if the rating is 'False'
+    @Query("{ 'director': { \$in: ?0 }, 'rating': 'False' }")
+    fun findByDirectorAndRatingFalse(director: List<String>): List<Movie>
+
     // Metodo específico para buscar filmes com gênero 'children'
     @Query("{ 'genre': 'CHILDREN' }")
     fun findByChildrenGenre(): List<Movie>
@@ -71,11 +79,11 @@ interface MovieRepository : MongoRepository<Movie, ObjectId> {
 
     // Metodo que busca filmes por um ator específico
     @Query("{ 'actors': { \$in: ?0 } }")
-    fun findByActors(actor: String): List<Movie>
+    fun findByActors(actor: List<String>): List<Movie>
 
     // Metodo que busca filmes por um diretor específico
     @Query("{ 'director': { \$in: ?0 } }")
-    fun findByDirectors(director: String): List<Movie>
+    fun findByDirectors(director: List<String>): List<Movie>
 
     // Metodo que busca um filme aleatório com o genero 'children'
     @Aggregation(
