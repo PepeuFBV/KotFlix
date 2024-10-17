@@ -54,6 +54,10 @@ class UserDTO {
         @JsonProperty("payment") var payment: String
     )
 
+    data class ResponsePayment (
+        @JsonProperty("payment") val payment: String
+    )
+
     data class DebugResponse (
         @JsonProperty("id") val id: Long,
         @JsonProperty("email") var email: String,

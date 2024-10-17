@@ -181,6 +181,11 @@ class UserService @Autowired constructor(
         return authenticateAndGenerateToken(repository.save(user))
     }
 
+    fun getPayment(email: String): UserDTO.ResponsePayment {
+        val user = repository.findByEmail(email) ?: throw NoSuchElementException("User does not exists")
+        return UserDTO.ResponsePayment(user.account!!.payment!!)
+    }
+
     fun changePassword(email: String, password: String): ResponseEntity<UserDTO.Token> {
         val user = repository.findByEmail(email) ?: throw NoSuchElementException("User does not exists")
         user.pass = bCryptPasswordEncoder().encode(password)

@@ -80,6 +80,12 @@ class UserController @Autowired constructor(
         return service.sendPayment(jwt.subject, request.payment)
     }
 
+    @GetMapping("/get_payment")
+    @ResponseStatus(HttpStatus.OK)
+    fun getPayment(@AuthenticationPrincipal jwt: Jwt): ResponseEntity<UserDTO.ResponsePayment> {
+        return ResponseEntity.ok(service.getPayment(jwt.subject))
+    }
+
     // Receives a token and new password, changes the user's password and returns a new token
     @PostMapping("/auth/change_password")
     @ResponseStatus(HttpStatus.OK)

@@ -69,17 +69,17 @@ class MovieService @Autowired constructor(
 
     // Metodo para buscar os filmes mais recentes, tipo, os filmes que foram lancados recentemente
     // Metodo deve usar a data de lançamento para buscar os filmes mais recentes
-    // E buscar os filmes, por exemplo, dos últimos 5 anos
+    // E buscar os filmes, por exemplo, dos últimos 10 anos
     fun findRecentMovies(isChildren: Boolean): List<MovieResponseDTO> {
-        val twoYearsAgo = LocalDate.now().minusYears(5)
+        val yearsBefore = LocalDate.now().minusYears(20)
 
         // If the user is a child profile, the search will be filtered by the 'children' genre
         if (isChildren) {
-            val movies = repository.findByReleaseYearRangeAndChildrenGenre(twoYearsAgo.year, LocalDate.now().year)
+            val movies = repository.findByReleaseYearRangeAndChildrenGenre(yearsBefore.year, LocalDate.now().year)
             return movies.map { toMovieResponseDTO(it) }
         }
 
-        val movies = repository.findByReleaseYearRange(twoYearsAgo.year, LocalDate.now().year)
+        val movies = repository.findByReleaseYearRange(yearsBefore.year, LocalDate.now().year)
         return movies.map { toMovieResponseDTO(it) }
     }
 
