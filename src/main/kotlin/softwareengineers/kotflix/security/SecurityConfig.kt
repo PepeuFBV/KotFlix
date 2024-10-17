@@ -19,7 +19,8 @@ import org.springframework.security.web.authentication.UsernamePasswordAuthentic
 @Configuration
 @EnableWebSecurity
 class SecurityConfig @Autowired constructor(
-    private val requestFilter: RequestFilter
+    private val requestFilter: RequestFilter,
+    private val oAuth2SuccessHandler: OAuth2SuccessHandler
 ) {
 
     @Bean
@@ -42,7 +43,9 @@ class SecurityConfig @Autowired constructor(
                     .requestMatchers(HttpMethod.GET, "/series/all").hasAuthority("ADMIN")
                     .anyRequest().authenticated()
             }
-            .oauth2Login(Customizer.withDefaults())
+            .oauth2Login { oauth2 ->
+                oauth2.successHandler(oAuth2SuccessHandler)
+            }
             .oauth2ResourceServer { oauth2 ->
                 oauth2.jwt { jwt ->
                     jwt.jwtAuthenticationConverter(jwtAuthenticationConverter())
