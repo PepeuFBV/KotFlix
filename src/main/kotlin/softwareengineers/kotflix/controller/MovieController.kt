@@ -84,11 +84,12 @@ class MovieController @Autowired constructor(
         }
     }
 
-    // Mtodo que busca os filmes mais recentes, tipo, os filmes que foram lancados recentemente
-    // Mtodo deve usar a data de lançamento para buscar os filmes mais recentes
-    @GetMapping("/recentMovies")
-    fun findRecentMovies(@AuthenticationPrincipal jwt: Jwt): ResponseEntity<List<MovieResponseDTO>> {
-        val movies = movieService.findRecentMovies(isChild(jwt.subject))
+    @GetMapping("/recentMovies/{number}")
+    fun findRecentMovies(
+        @AuthenticationPrincipal jwt: Jwt,
+        @PathVariable number: Int
+    ): ResponseEntity<List<MovieResponseDTO>> {
+        val movies = movieService.findRecentMovies(number, isChild(jwt.subject))
         return if (movies.isEmpty()) {
             ResponseEntity.status(HttpStatus.NOT_FOUND).body(emptyList())
         } else {
@@ -96,7 +97,6 @@ class MovieController @Autowired constructor(
         }
     }
 
-    // Mtodo que busca os x filmes com os maiores scores
     @GetMapping("/topMovies/{number}")
     fun findTopMoviesByScore(
         @AuthenticationPrincipal jwt: Jwt,

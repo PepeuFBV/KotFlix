@@ -67,20 +67,28 @@ class MovieService @Autowired constructor(
         return movies.map { toMovieResponseDTO(it) }
     }
 
-    // Metodo para buscar os filmes mais recentes, tipo, os filmes que foram lancados recentemente
-    // Metodo deve usar a data de lançamento para buscar os filmes mais recentes
     // E buscar os filmes, por exemplo, dos últimos 10 anos
-    fun findRecentMovies(isChildren: Boolean): List<MovieResponseDTO> {
-        val yearsBefore = LocalDate.now().minusYears(20)
+    fun findRecentMovies(numberOfMovie: Int, isChildren: Boolean): List<MovieResponseDTO> {
+        // Get all movies
+        val allMovies = repository.findAll()
 
-        // If the user is a child profile, the search will be filtered by the 'children' genre
-        if (isChildren) {
-            val movies = repository.findByReleaseYearRangeAndChildrenGenre(yearsBefore.year, LocalDate.now().year)
-            return movies.map { toMovieResponseDTO(it) }
+        // Filter and sort movies by release date
+        val moviesSorted = allMovies.sortedByDescending { it.releaseDate }
+
+        // If the user is a child profile, filter by 'children' genre and ensure at least 20 movies
+        val filteredMovies = if (isChildren) { // todo: check if it's working
+            val childrenMovies = moviesSorted.filter { it.rating.equals("False") }
+            if (childrenMovies.size >= numberOfMovie) {
+                childrenMovies.take(numberOfMovie)
+            } else {
+                val additionalMovies = moviesSorted.filterNot { it.rating.equals("False") }
+                childrenMovies + additionalMovies.take(numberOfMovie - childrenMovies.size)
+            }
+        } else {
+            moviesSorted.take(numberOfMovie)
         }
 
-        val movies = repository.findByReleaseYearRange(yearsBefore.year, LocalDate.now().year)
-        return movies.map { toMovieResponseDTO(it) }
+        return filteredMovies.map { toMovieResponseDTO(it) }
     }
 
     fun findMovieById(id: ObjectId): MovieResponseDTO? {
