@@ -143,6 +143,21 @@ class MovieController @Autowired constructor(
         }
     }
 
+    @PostMapping("/modelIds")
+    fun findMultipleByModelId(@RequestBody modelIds: List<Long>): ResponseEntity<List<MovieResponseDTO>> {
+        if (modelIds.isEmpty()) {
+            return ResponseEntity.badRequest().body(emptyList())
+        }
+
+        val movies = movieService.findMoviesByModelId(modelIds)
+
+        return if (movies.isEmpty()) {
+            ResponseEntity.status(HttpStatus.NOT_FOUND).body(emptyList())
+        } else {
+            ResponseEntity.ok(movies)
+        }
+    }
+
     // Search all movies, filtering if is child profile
     @GetMapping
     fun findAll(@AuthenticationPrincipal jwt: Jwt): ResponseEntity<List<MovieResponseDTO>> {

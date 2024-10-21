@@ -36,12 +36,10 @@ class MovieService @Autowired constructor(
     fun findMoviesByGenre(genreStrings: List<String>, isChildren: Boolean, number : Int, offset : Int): List<MovieResponseDTO> {
         require(genreStrings.isNotEmpty()) { "Forneça pelo menos um gênero." }
 
-        // Validações
         if (number <= 0) {
             throw IllegalArgumentException("O número deve ser maior que zero.")
         }
 
-        // Cria um objeto Pageable com o número de filmes a buscar (limitado pelo 'number')
         val pageable = PageRequest.of(offset, number)
 
         // If the user is a child profile, the search will be filtered by the 'children' genre
@@ -100,6 +98,21 @@ class MovieService @Autowired constructor(
     fun findMovieByModelId(id: Long): MovieResponseDTO? {
         val movie = repository.findByModelId(id) ?: throw NoSuchElementException("Movie with id = ${id} not found")
         return toMovieResponseDTO(movie) // Returns an Optional<Movie>
+    }
+
+    fun findMoviesByModelId(modelIds: List<Long>): List<MovieResponseDTO> {
+        if (modelIds.isEmpty()) {
+            throw IllegalArgumentException("A lista de IDs de modelo não pode estar vazia.")
+        }
+
+        val movies = modelIds.map { id ->
+            if (id <= 0) {
+                throw IllegalArgumentException("O ID do modelo deve ser maior que zero.")
+            }
+            repository.findByModelId(id) ?: throw NoSuchElementException("Filme com ID de modelo $id não encontrado.")
+        }
+
+        return movies.map { toMovieResponseDTO(it) }
     }
 
     fun findMoviesByActors(actor: String, isChildren: Boolean): List<MovieResponseDTO> {
